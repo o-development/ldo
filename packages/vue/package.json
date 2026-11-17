@@ -39,7 +39,6 @@
   "homepage": "https://github.com/o-development/ldo/tree/main/packages/vue#readme",
   "dependencies": {
     "@ldo/connected": "^1.0.0-alpha.53",
-    "@ldo/jsonld-dataset-proxy": "^1.0.0-alpha.53",
     "@ldo/ldo": "^1.0.0-alpha.53",
     "@ldo/rdf-utils": "^1.0.0-alpha.53"
   },
