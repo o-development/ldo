@@ -16,6 +16,7 @@ import { valueSetScope } from "./valueSet_scope";
 import { valueSetOneof } from "./valueSet_oneof.js";
 import { valueSetLiteral } from "./valueSet_literal.js";
 import { oneOfSimple } from "./oneOfSimple.js";
+import { valueSetStem } from "./valueSet_stem.js";
 
 export interface TestData {
   name: string;
@@ -44,4 +45,5 @@ export const testData: TestData[] = [
   valueSetScope,
   valueSetOneof,
   valueSetLiteral,
+  valueSetStem,
 ];

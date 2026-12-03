@@ -3,8 +3,8 @@ import type { ExpandedTermDefinition } from "jsonld";
 import type { LdoJsonldContext } from "@ldo/jsonld-dataset-proxy";
 import { hashValueSetValue } from "./util/hashValueSetValue";
 
-const RDF_TYPE = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
-const RDFS_LABEL = "http://www.w3.org/2000/01/rdf-schema#label"
+const RDF_TYPE = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type";
+const RDFS_LABEL = "http://www.w3.org/2000/01/rdf-schema#label";
 
 /**
  * Name functions
@@ -164,8 +164,7 @@ export class JsonLdContextBuilder {
       let potentialName: string | undefined;
       if (annotations.length > 0) {
         const labelAnnotationObject = annotations.find(
-          (annotation) =>
-            annotation.predicate === RDFS_LABEL,
+          (annotation) => annotation.predicate === RDFS_LABEL,
         )?.object;
         if (
           labelAnnotationObject &&
@@ -217,10 +216,7 @@ export class JsonLdContextBuilder {
     Object.entries(namesMap).forEach(([iri, name]) => {
       if (this.iriTypes[iri]) {
         let subContext: ExpandedTermDefinition = {
-          "@id":
-            iri === RDF_TYPE
-              ? "@type"
-              : iri,
+          "@id": iri === RDF_TYPE ? "@type" : iri,
         };
 
         if (isJsonLdContextBuilder(this.iriTypes[iri])) {

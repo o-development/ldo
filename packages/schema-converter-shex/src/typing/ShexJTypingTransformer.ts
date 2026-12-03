@@ -7,6 +7,7 @@ import { getRdfTypesForTripleConstraint } from "../util/getRdfTypesForTripleCons
 import { dedupeObjectTypeMembers } from "./util/dedupeObjectTypeMembers";
 import {
   getDomTypeforDatatype,
+  getDomTypeforStemAndLanguageValueTypes,
   primitiveKindFromDatatype,
   primitiveKindToType,
 } from "./util/getDomTypesForDatatype.js";
@@ -282,6 +283,7 @@ export const ShexJTypingTransformer = ShexJTraverser.createTransformer<
         }
 
         const valuesUnionMemberSet = new Set<dom.Type>();
+        let hasIriStemType = false;
         nodeConstraint.values.forEach((value) => {
           if (typeof value === "string") {
             // Exact IRI
@@ -309,8 +311,20 @@ export const ShexJTypingTransformer = ShexJTraverser.createTransformer<
               // Use primitive types for numbers and booleans.
               valuesUnionMemberSet.add(primitiveKindToType(kind));
             }
+          } else {
+            // Stem and stem-range values, language tags
+            const stemDomType = getDomTypeforStemAndLanguageValueTypes(
+              value.type,
+            );
+            if (value.type === "IriStem" || value.type === "IriStemRange") {
+              if (!hasIriStemType) {
+                valuesUnionMemberSet.add(stemDomType);
+                hasIriStemType = true;
+              }
+            } else {
+              valuesUnionMemberSet.add(stemDomType);
+            }
           }
-          // TODO support for stem and stem-range values, language tags
         });
 
         return dom.create.union(Array.from(valuesUnionMemberSet));

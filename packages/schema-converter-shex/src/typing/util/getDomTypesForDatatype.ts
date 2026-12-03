@@ -1,6 +1,9 @@
+import type { valueSetValue } from "@ldo/traverser-shexj";
 import * as dom from "dts-dom";
 
 type StringNumberBoolean = "string" | "number" | "boolean";
+
+type ValueSetValueType = Extract<valueSetValue, { type: string }>["type"];
 
 export function getDomTypeforDatatype(datatype?: string): dom.Type {
   return primitiveKindToType(primitiveKindFromDatatype(datatype));
@@ -14,6 +17,26 @@ export function primitiveKindToType(kind: StringNumberBoolean): dom.Type {
       return dom.type.number;
     case "boolean":
       return dom.type.boolean;
+  }
+}
+
+export function getDomTypeforStemAndLanguageValueTypes(
+  valueSetValueType: ValueSetValueType,
+) {
+  switch (valueSetValueType) {
+    // IRIs
+    case "IriStem":
+    case "IriStemRange":
+      return dom.create.objectType([
+        dom.create.property("@id", dom.type.string),
+      ]);
+    // Literals and language tags
+    case "LiteralStem":
+    case "LiteralStemRange":
+    case "Language":
+    case "LanguageStem":
+    case "LanguageStemRange":
+      return dom.type.string;
   }
 }
 

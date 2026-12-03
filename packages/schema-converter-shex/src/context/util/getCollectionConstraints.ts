@@ -1,13 +1,8 @@
-import type {
-  tripleExpr,
-  tripleExprOrRef,
-} from "@ldo/traverser-shexj";
+import type { tripleExpr, tripleExprOrRef } from "@ldo/traverser-shexj";
 
 type PredicateCounts = Map<string, number>;
 
-type TripleExprResolver = (
-  id: string,
-) => tripleExpr | undefined;
+type TripleExprResolver = (id: string) => tripleExpr | undefined;
 
 const INFINITY = Number.POSITIVE_INFINITY;
 
@@ -31,15 +26,9 @@ function getMax(max?: number): number {
  * Adds the predicate counts of two expressions.
  * Used for EachOf.
  */
-function addCounts(
-  target: PredicateCounts,
-  source: PredicateCounts,
-): void {
+function addCounts(target: PredicateCounts, source: PredicateCounts): void {
   for (const [predicate, count] of source) {
-    target.set(
-      predicate,
-      (target.get(predicate) ?? 0) + count,
-    );
+    target.set(predicate, (target.get(predicate) ?? 0) + count);
   }
 }
 
@@ -52,10 +41,7 @@ function mergeMaxCounts(
   source: PredicateCounts,
 ): void {
   for (const [predicate, count] of source) {
-    target.set(
-      predicate,
-      Math.max(target.get(predicate) ?? 0, count),
-    );
+    target.set(predicate, Math.max(target.get(predicate) ?? 0, count));
   }
 }
 
@@ -96,7 +82,6 @@ function getPredicateCounts(
   resolveReference?: TripleExprResolver,
   resolvingReferences: ReadonlySet<string> = new Set(),
 ): PredicateCounts {
-
   // Resolve references to other triple expressions.
   if (typeof expression === "string") {
     if (!resolveReference) {
@@ -137,9 +122,7 @@ function getPredicateCounts(
         return new Map();
       }
 
-      return new Map([
-        [expression.predicate, max],
-      ]);
+      return new Map([[expression.predicate, max]]);
     }
 
     case "EachOf": {
@@ -148,18 +131,11 @@ function getPredicateCounts(
       for (const child of expression.expressions) {
         addCounts(
           result,
-          getPredicateCounts(
-            child,
-            resolveReference,
-            resolvingReferences,
-          ),
+          getPredicateCounts(child, resolveReference, resolvingReferences),
         );
       }
 
-      return multiplyCounts(
-        result,
-        getMax(expression.max),
-      );
+      return multiplyCounts(result, getMax(expression.max));
     }
 
     case "OneOf": {
@@ -168,18 +144,11 @@ function getPredicateCounts(
       for (const child of expression.expressions) {
         mergeMaxCounts(
           result,
-          getPredicateCounts(
-            child,
-            resolveReference,
-            resolvingReferences,
-          ),
+          getPredicateCounts(child, resolveReference, resolvingReferences),
         );
       }
 
-      return multiplyCounts(
-        result,
-        getMax(expression.max),
-      );
+      return multiplyCounts(result, getMax(expression.max));
     }
   }
 }
@@ -192,10 +161,7 @@ export function getCollectionPredicates(
   expression: tripleExprOrRef,
   resolveReference?: TripleExprResolver,
 ): Set<string> {
-  const counts = getPredicateCounts(
-    expression,
-    resolveReference,
-  );
+  const counts = getPredicateCounts(expression, resolveReference);
 
   return new Set(
     [...counts.entries()]

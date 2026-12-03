@@ -1,4 +1,5 @@
 import ShexJTraverser from "@ldo/traverser-shexj";
+import type { tripleExprOrRef } from "@ldo/traverser-shexj";
 import type { JsonLdContextBuilder } from "./JsonLdContextBuilder";
 import { getRdfTypesForTripleConstraint } from "../util/getRdfTypesForTripleConstraint";
 import { getCollectionPredicates } from "./util/getCollectionConstraints";
@@ -32,29 +33,33 @@ export const ShexJNameVisitor =
           return;
         }
 
-        const collectionPredicates = getCollectionPredicates(
-          shape.expression,
-        );
+        const collectionPredicates = getCollectionPredicates(shape.expression);
 
         const collectionConstraints = getCollectionConstraints(context);
 
         // Mark all TripleConstraints belonging to collection predicates.
-        function markCollectionConstraints(expression: any): void {
-          if (expression.type === "TripleConstraint") {
-            if (collectionPredicates.has(expression.predicate)) {
-              collectionConstraints.add(expression);
-            }
-          } else if (
-            expression.type === "EachOf" ||
-            expression.type === "OneOf"
-          ) {
-            expression.expressions?.forEach(
-              markCollectionConstraints,
-            );
-          } else {
+        function markCollectionConstraints(expression: tripleExprOrRef): void {
+          if (typeof expression === "string") {
             throw new Error(
-              `Unsupported ShEx triple expression: ${expression.type}`,
+              `Unsupported ShEx triple expression reference: ${expression}`,
             );
+          }
+          switch (expression.type) {
+            case "TripleConstraint":
+              if (collectionPredicates.has(expression.predicate)) {
+                collectionConstraints.add(expression);
+              }
+              break;
+            case "EachOf":
+            case "OneOf":
+              expression.expressions.forEach(markCollectionConstraints);
+              break;
+            default: {
+              const exhaustiveCheck: never = expression;
+              throw new Error(
+                `Unsupported ShEx triple expression: ${exhaustiveCheck}`,
+              );
+            }
           }
         }
 
@@ -70,9 +75,8 @@ export const ShexJNameVisitor =
         // For Each RDF Type, add it
         rdfTypes.forEach((rdfType) => {
           if (tripleConstraint.valueExpr) {
-            const isContainer = getCollectionConstraints(context).has(
-              tripleConstraint,
-            );
+            const isContainer =
+              getCollectionConstraints(context).has(tripleConstraint);
             if (typeof tripleConstraint.valueExpr === "string") {
               // TOOD handle string value expr
             } else if (tripleConstraint.valueExpr.type === "NodeConstraint") {
@@ -145,11 +149,6 @@ export const ShexJNameVisitor =
             }
           });
         }
-      },
-    },
-    IriStem: {
-      visitor: async (iriStem, node, context) => {
-        context.addSubject(iriStem.stem);
       },
     },
   });
