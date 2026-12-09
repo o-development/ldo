@@ -9,6 +9,7 @@ import {
   shallowRef,
   watch,
   type Ref,
+  triggerRef,
 } from "vue";
 
 export interface UseChangeDatasetComposable<Plugins extends ConnectedPlugin[]> {
@@ -81,6 +82,7 @@ export function createUseChangeDataset<Plugins extends ConnectedPlugin[]>(
       const subTransaction = transactionDataset.value.startTransaction();
       changer(subTransaction);
       subTransaction.commit();
+      triggerRef(transactionDataset);
     };
 
     const commitData = async () => {
@@ -91,6 +93,7 @@ export function createUseChangeDataset<Plugins extends ConnectedPlugin[]>(
           toValue(specificDataset) ?? dataset
         ).startTransaction();
       }
+      triggerRef(transactionDataset);
       return result;
     };
 

@@ -8,6 +8,11 @@ import { solidConnectedPlugin } from "@ldo/connected-solid";
 import type { ConnectedPlugin } from "@ldo/connected";
 import { createUseRootContainerFor } from "./useRootContainerFor";
 import { createUseResourceWithAuth } from "./useResourceWithAuth";
+import type {
+  DereferencableIdClientDetails,
+  DynamicRegistrationClientDetails,
+  SessionOptions,
+} from "@uvdsl/solid-oidc-client-browser";
 
 /**
  * Create LDO Vue composables with Solid protocol support.
@@ -29,9 +34,17 @@ export function createBrowserSolidVueComposables<
     ...(additionalPlugins ?? []),
   ]);
 
-  function provideSolidLdo() {
+  function provideSolidLdo({
+    clientDetails,
+    sessionOptions,
+  }: {
+    clientDetails?:
+      | DereferencableIdClientDetails
+      | DynamicRegistrationClientDetails;
+    sessionOptions?: SessionOptions;
+  } = {}) {
     const dataset = provideDataset();
-    const solidAuth = provideSolidAuth();
+    const solidAuth = provideSolidAuth({ clientDetails, sessionOptions });
     // Bind the Solid session's authenticate fetch to the LDO dataset
     // to send Solid-authenticated requests.
     dataset.setContext("solid", { fetch: solidAuth.fetch });

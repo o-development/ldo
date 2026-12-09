@@ -1,0 +1,9 @@
+{
+  "$schema": "../../node_modules/typedoc-plugin-markdown/typedoc-plugin-markdown.schema.json",
+  "entryPoints": ["src/index.ts"],
+  "tsconfig": "tsconfig.build.json",
+  "plugin": ["typedoc-plugin-markdown"],
+  "out": "docs",
+  "router": "member",
+  "excludeInternal": true
+}

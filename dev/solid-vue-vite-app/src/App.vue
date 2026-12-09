@@ -14,6 +14,9 @@ provideSolidLdo();
       <RouterLink to="/use-solid-auth">useSolidAuth</RouterLink>
       <RouterLink to="/use-match-subject">useMatchSubject</RouterLink>
       <RouterLink to="/use-root-container-for">useRootContainerFor</RouterLink>
+      <RouterLink to="/use-link-query">useLinkQuery</RouterLink>
+      <RouterLink to="/use-change-dataset">useChangeDataset</RouterLink>
+      <RouterLink to="/use-change-subject">useChangeSubject</RouterLink>
     </nav>
 
     <div class="auth">
