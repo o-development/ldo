@@ -33,14 +33,14 @@ npm i @ldo/ldo @ldo/solid-vue
 
 ## Example
 
-Run `provideSolidLdo()` in your root Vue component. It provides a dataset and auth session to be injected into the composables in the component tree.
+Run `provideBrowserSolidLdo()` in your root Vue component. It provides a dataset and auth session to be injected into the composables in the component tree.
 
 ```vue
 <!-- App.vue -->
 <script setup lang="ts">
 // Run the provider in the root component
-import { provideSolidLdo } from "@ldo/solid-vue";
-provideSolidLdo();
+import { provideBrowserSolidLdo } from "@ldo/solid-vue";
+provideBrowserSolidLdo();
 </script>
 ```
 
@@ -87,7 +87,7 @@ import { createBrowserSolidVueComposables } from "@ldo/solid-vue";
 import { nextGraphConnectedPlugin } from "@ldo/connected-nextgraph";
 
 export const {
-  provideSolidLdo,
+  provideBrowserSolidLdo,
   useSubject,
   useResource,
   useMatchSubject,
@@ -108,7 +108,7 @@ Solid + Vue [composables](https://vuejs.org/guide/reusability/composables.html):
 
 ### Providers
 
-- [provideSolidLdo](https://ldo.js.org/latest/api/solid-vue/provideSolidLdo/)
+- [provideBrowserSolidLdo](https://ldo.js.org/latest/api/solid-vue/provideBrowserSolidLdo/)
 
 ### Composables
 

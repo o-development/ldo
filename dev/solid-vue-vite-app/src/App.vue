@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { provideSolidLdo } from "./ldo";
+import { provideBrowserSolidLdo } from "./ldo";
 import { RouterView, RouterLink } from "vue-router";
 import SolidAuth from "./UseSolidAuth.vue";
 
-provideSolidLdo();
+provideBrowserSolidLdo();
 </script>
 
 <template>

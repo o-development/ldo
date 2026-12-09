@@ -148,7 +148,7 @@ export function useSolidAuth() {
   const auth = inject(solidAuthInjectionKey);
   if (!auth)
     throw new Error(
-      "useSolidAuth requires an ancestor provider (provideSolidLdo or provideSolidAuth).",
+      "useSolidAuth requires an ancestor provider (provideBrowserSolidLdo or provideSolidAuth).",
     );
   return auth;
 }

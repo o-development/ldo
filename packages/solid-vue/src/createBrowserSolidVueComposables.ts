@@ -34,7 +34,7 @@ export function createBrowserSolidVueComposables<
     ...(additionalPlugins ?? []),
   ]);
 
-  function provideSolidLdo({
+  function provideBrowserSolidLdo({
     clientDetails,
     sessionOptions,
   }: {
@@ -65,7 +65,7 @@ export function createBrowserSolidVueComposables<
   return {
     solidAuthInjectionKey,
     datasetInjectionKey,
-    provideSolidLdo,
+    provideBrowserSolidLdo,
     provideDataset,
     useResource: useResourceWithAuth,
     useDataset,

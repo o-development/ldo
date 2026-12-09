@@ -67,7 +67,7 @@ describe("Composables for Solid", () => {
   describe("useSolidAuth", () => {
     it("should provide a reactive auth session", async () => {
       const [, childResult, app] = withParentChildSetup(
-        () => methods.provideSolidLdo(),
+        () => methods.provideBrowserSolidLdo(),
         () => methods.useSolidAuth(),
       );
 
@@ -102,7 +102,7 @@ describe("Composables for Solid", () => {
       options = ref({});
 
       [, /*parentResult*/ childResult, app] = withParentChildSetup(
-        () => methods.provideSolidLdo(),
+        () => methods.provideBrowserSolidLdo(),
         () => methods.useRootContainerFor(uri, options),
       );
     });
@@ -171,7 +171,7 @@ describe("Composables for Solid", () => {
       const uri = ref(personResourceUri);
 
       const [parentResult, childResult, app] = withParentChildSetup(
-        () => methods.provideSolidLdo(),
+        () => methods.provideBrowserSolidLdo(),
         () => methods.useResource(uri),
       );
 

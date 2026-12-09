@@ -2,7 +2,7 @@ import { createBrowserSolidVueComposables } from "@ldo/solid-vue";
 import { nextGraphConnectedPlugin } from "@ldo/connected-nextgraph";
 
 export const {
-  provideSolidLdo,
+  provideBrowserSolidLdo,
   useLdo,
   useSubject,
   useResource,
