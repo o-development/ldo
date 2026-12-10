@@ -33,8 +33,10 @@ watch(
 <template>
   <p v-if="!session.isActive">No blog available. Sign in first.</p>
   <template v-else>
-    <MakePost />
+    <MakePost :main-container="mainContainer" />
     <hr />
-    <Post />
+    <template v-for="child in mainContainer?.children()" :key="child.uri">
+      <Post v-if="child.type === 'SolidContainer'" :post-container="child" />
+    </template>
   </template>
 </template>
