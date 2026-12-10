@@ -19,6 +19,7 @@ const currentPost = useSubject(PostShShapeType, postUri);
 const {
   ldo: editablePost,
   setData: setPost,
+  resetData: resetPost,
   commitData: commitPost,
 } = useChangeSubject(PostShShapeType, postUri);
 
@@ -49,6 +50,7 @@ const handleEdit = () => {
 
 const handleCancel = () => {
   isEditing.value = false;
+  resetPost();
 };
 </script>
 
