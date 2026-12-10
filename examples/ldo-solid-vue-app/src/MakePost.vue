@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import type { SolidContainer, SolidLeaf, SolidLeafUri } from "@ldo/connected-solid";
 import { ref } from "vue";
+import { PostShShapeType } from "./_ldo/post.shapeTypes.ts";
+import { useLdo } from "@ldo/solid-vue";
+import { set } from "@ldo/ldo";
 
 const { mainContainer } = defineProps<{ mainContainer?: SolidContainer }>();
 
@@ -11,6 +14,8 @@ const handleFileChange = (event: Event) => {
   const input = event.target as HTMLInputElement;
   selectedFile.value = input.files?.[0] ?? undefined;
 };
+
+const { createData, commitData } = useLdo();
 
 const handleSubmit = async () => {
   // Don't create a post if main container isn't present
@@ -43,7 +48,27 @@ const handleSubmit = async () => {
     }
     uploadedImage = result.resource;
   }
-  void uploadedImage; // process later
+
+  // Create Post
+  const indexResource = postContainer.child("index.ttl");
+  // Create new data of type "Post" where the subject is the index
+  // resource's uri, and write any changes to the indexResource.
+  const post = createData(PostShShapeType, indexResource.uri, indexResource);
+  // Set the article body
+  post.articleBody = message.value;
+  if (uploadedImage) {
+    // Link the image URI to the Post
+    post.image = { "@id": uploadedImage.uri };
+  }
+  // Say that the type is a "SocialMediaPosting"
+  post.type = set({ "@id": "SocialMediaPosting" });
+  // Add an upload date
+  post.uploadDate = new Date().toISOString();
+  // The commitData function handles sending the data to the Pod.
+  const result = await commitData(post);
+  if (result.isError) {
+    alert(result.message);
+  }
 };
 </script>
 
