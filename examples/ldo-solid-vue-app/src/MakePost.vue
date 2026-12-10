@@ -1,5 +1,9 @@
 <script setup lang="ts">
-import type { SolidContainer, SolidLeaf, SolidLeafUri } from "@ldo/connected-solid";
+import type {
+  SolidContainer,
+  SolidLeaf,
+  SolidLeafUri,
+} from "@ldo/connected-solid";
 import { ref } from "vue";
 import { PostShShapeType } from "./_ldo/post.shapeTypes.ts";
 import { useLdo } from "@ldo/solid-vue";
