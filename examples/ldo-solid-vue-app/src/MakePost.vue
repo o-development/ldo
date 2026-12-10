@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { SolidContainer } from "@ldo/connected-solid";
+import type { SolidContainer, SolidLeaf, SolidLeafUri } from "@ldo/connected-solid";
 import { ref } from "vue";
 
 const { mainContainer } = defineProps<{ mainContainer?: SolidContainer }>();
@@ -27,7 +27,23 @@ const handleSubmit = async () => {
   }
 
   const postContainer = postContainerResult.resource;
-  void postContainer; // do something later
+
+  // Upload Image
+  let uploadedImage: SolidLeaf | undefined;
+  if (selectedFile.value) {
+    const result = await postContainer.uploadChildAndOverwrite(
+      selectedFile.value.name as SolidLeafUri,
+      selectedFile.value,
+      selectedFile.value.type,
+    );
+    if (result.isError) {
+      alert(result.message);
+      await postContainer.delete();
+      return;
+    }
+    uploadedImage = result.resource;
+  }
+  void uploadedImage; // process later
 };
 </script>
 
