@@ -1,5 +1,6 @@
 <!-- eslint-disable vue/multi-word-component-names -->
 <script setup lang="ts">
+import EditPost from "./EditPost.vue";
 import type { SolidContainer, SolidLeafUri } from "@ldo/connected-solid";
 import { useResource, useSubject } from "@ldo/solid-vue";
 import { PostShShapeType } from "./_ldo/post.shapeTypes.ts";
@@ -40,7 +41,7 @@ const deletePost = async () => {
 <template>
   <p v-if="postResource.status.isError">{{ postResource.status.message }}</p>
   <div v-else>
-    <p>{{ post.articleBody }}</p>
+    <EditPost :post-container="postContainer" />
     <img v-if="blobUrl" :src="blobUrl" :alt="post.articleBody" height="300" />
     <button @click="deletePost">Delete Post</button>
   </div>
