@@ -1,7 +1,7 @@
 import { createBrowserSolidVueComposables } from "./createBrowserSolidVueComposables";
 
 export const {
-  provideSolidLdo,
+  provideBrowserSolidLdo,
   provideDataset,
   provideSolidAuth,
   useSolidAuth,

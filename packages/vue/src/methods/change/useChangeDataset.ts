@@ -9,6 +9,7 @@ import {
   shallowRef,
   watch,
   type Ref,
+  triggerRef,
 } from "vue";
 
 export interface UseChangeDatasetComposable<Plugins extends ConnectedPlugin[]> {
@@ -24,6 +25,7 @@ export interface UseChangeDatasetComposable<Plugins extends ConnectedPlugin[]> {
     commitData: () => ReturnType<
       ConnectedLdoTransactionDataset<Plugins>["commitToRemote"]
     >;
+    resetData: () => void;
   };
 }
 
@@ -81,19 +83,26 @@ export function createUseChangeDataset<Plugins extends ConnectedPlugin[]>(
       const subTransaction = transactionDataset.value.startTransaction();
       changer(subTransaction);
       subTransaction.commit();
+      triggerRef(transactionDataset);
+    };
+
+    const resetData = () => {
+      // Replace with a new transaction from the dataset or specificDataset
+      transactionDataset.value = (
+        toValue(specificDataset) ?? dataset
+      ).startTransaction();
     };
 
     const commitData = async () => {
       const result = await transactionDataset.value.commitToRemote();
       if (!result.isError) {
-        // Replace with a new transaction from the dataset or specificDataset
-        transactionDataset.value = (
-          toValue(specificDataset) ?? dataset
-        ).startTransaction();
+        // create a fresh transaction
+        resetData();
       }
+      triggerRef(transactionDataset);
       return result;
     };
 
-    return { transactionDataset, setData, commitData };
+    return { transactionDataset, setData, resetData, commitData };
   };
 }

@@ -59,7 +59,21 @@ const handleRefresh = () => {
       isSubscribedToNotifications: {{ resource.isSubscribedToNotifications() }}
     </div>
     <div>{{ (resource as any).notificationSubscription.subscriptions }}</div>
-    <div></div>
+  </div>
+
+  <hr />
+
+  <div class="results" v-if="resource">
+    <div v-if="resource.isDoingInitialFetch()">isDoingInitialFetch</div>
+    <div v-if="resource.isLoading()">isLoading</div>
+    <div v-if="resource.isReloading()">isReloading</div>
+    <div v-if="resource.isFetched()">isFetched</div>
+    <div v-if="resource.isUnfetched()">isUnfetched</div>
+    <div v-if="resource.isAbsent()">isAbsent</div>
+    <div v-if="resource.isPresent()">isPresent</div>
+    <div v-if="resource.isSubscribedToNotifications()">
+      isSubscribedToNotifications
+    </div>
   </div>
 </template>
 

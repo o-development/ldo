@@ -27,6 +27,7 @@ export interface UseChangeSubjectComposable<Plugins extends ConnectedPlugin[]> {
       ) => void,
       otherType?: OtherType,
     ) => void;
+    resetData: () => void;
     commitData: () => ReturnType<
       ConnectedLdoTransactionDataset<Plugins>["commitToRemote"]
     >;
@@ -57,6 +58,7 @@ export function createUseChangeSubject<Plugins extends ConnectedPlugin[]>(
     const {
       transactionDataset,
       setData: setDataset,
+      resetData,
       commitData,
     } = useChangeDataset(resolvedDataset);
 
@@ -96,6 +98,7 @@ export function createUseChangeSubject<Plugins extends ConnectedPlugin[]>(
     return {
       ldo: ldObject,
       setData,
+      resetData,
       commitData,
       transactionDataset,
     };

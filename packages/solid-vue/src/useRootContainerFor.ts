@@ -39,7 +39,7 @@ export function createUseRootContainerFor({
    * or undefined if the root container of the resource is not found.
    */
   return function useRootContainerFor(
-    uri?: MaybeRefOrGetter<SolidContainerUri | SolidLeafUri | undefined>,
+    uri: MaybeRefOrGetter<SolidContainerUri | SolidLeafUri | undefined>,
     options?: MaybeRefOrGetter<UseResourceOptions<"solid">>,
   ) {
     const dataset = useDataset();

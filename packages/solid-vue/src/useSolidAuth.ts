@@ -10,7 +10,13 @@ import {
   onBeforeUnmount,
   getCurrentInstance,
 } from "vue";
-import { Session, SessionEvents } from "@uvdsl/solid-oidc-client-browser";
+import {
+  Session,
+  SessionEvents,
+  type SessionOptions,
+  type DereferencableIdClientDetails,
+  type DynamicRegistrationClientDetails,
+} from "@uvdsl/solid-oidc-client-browser";
 
 export type SolidAuthSession = {
   login: Session["login"];
@@ -36,8 +42,10 @@ export function provideSolidAuth({
   sessionOptions,
   waitFor,
 }: {
-  clientDetails?: ConstructorParameters<typeof Session>[0];
-  sessionOptions?: ConstructorParameters<typeof Session>[1];
+  clientDetails?:
+    | DereferencableIdClientDetails
+    | DynamicRegistrationClientDetails;
+  sessionOptions?: SessionOptions;
   waitFor?: () => Promise<void>;
 } = {}) {
   const session = new Session(clientDetails, sessionOptions);
@@ -140,7 +148,7 @@ export function useSolidAuth() {
   const auth = inject(solidAuthInjectionKey);
   if (!auth)
     throw new Error(
-      "useSolidAuth requires an ancestor provider (provideSolidLdo or provideSolidAuth).",
+      "useSolidAuth requires an ancestor provider (provideBrowserSolidLdo or provideSolidAuth).",
     );
   return auth;
 }

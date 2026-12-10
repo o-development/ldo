@@ -3,7 +3,8 @@
   "private": true,
   "workspaces": [
     "packages/*",
-    "dev/*"
+    "dev/*",
+    "examples/*"
   ],
   "scripts": {
     "test": "lerna run test",
