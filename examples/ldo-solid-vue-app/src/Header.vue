@@ -10,17 +10,12 @@ const webIdResource = useResource(() => session.value.webId);
 const profile = useSubject(SolidProfileShapeType, () => session.value.webId);
 
 const signedInName = computed(() =>
-  webIdResource.value?.isLoading()
-    ? "LOADING"
-    : profile.value?.fn || session.value.webId,
+  webIdResource.value?.isLoading() ? "LOADING" : profile.value?.fn || session.value.webId,
 );
 
 const handleLogin = async () => {
   // Get the Solid identity provider the user should sign in to
-  const idp = prompt(
-    "Enter your Solid Identity Provider",
-    "https://solidcommunity.net",
-  );
+  const idp = prompt("Enter your Solid Identity Provider", "https://solidcommunity.net");
   if (!idp) return;
   await login(idp, globalThis.location.origin + globalThis.location.pathname);
 };
@@ -33,9 +28,7 @@ const handleLogin = async () => {
       You are signed in as {{ signedInName }}.
       <button @click="logout">Sign Out</button>
     </p>
-    <p v-else>
-      You are not signed in. <button @click="handleLogin">Sign In</button>
-    </p>
+    <p v-else>You are not signed in. <button @click="handleLogin">Sign In</button></p>
     <hr />
   </header>
 </template>

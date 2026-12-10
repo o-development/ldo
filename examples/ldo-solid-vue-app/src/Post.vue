@@ -11,9 +11,7 @@ const { postContainer } = defineProps<{ postContainer: SolidContainer }>();
 const postUri = computed(() => postContainer.child("index.ttl").uri);
 const postResource = useResource(postUri);
 const post = useSubject(PostShShapeType, postUri);
-const imageResource = useResource(
-  () => post.value.image?.["@id"] as SolidLeafUri | undefined,
-);
+const imageResource = useResource(() => post.value.image?.["@id"] as SolidLeafUri | undefined);
 // Convert the blob into a URL to be used in the img tag
 const blobUrl = ref<string | undefined>();
 watch(

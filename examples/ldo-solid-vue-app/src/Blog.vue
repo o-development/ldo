@@ -9,14 +9,10 @@ import type { SolidLeafUri } from "@ldo/connected-solid";
 const { session } = useSolidAuth();
 
 // find root container
-const rootContainer = useRootContainerFor(
-  () => session.value.webId as SolidLeafUri | undefined,
-);
+const rootContainer = useRootContainerFor(() => session.value.webId as SolidLeafUri | undefined);
 
 // get our main application container URI
-const mainContainerUri = computed(
-  () => rootContainer.value?.child("my-solid-app/").uri,
-);
+const mainContainerUri = computed(() => rootContainer.value?.child("my-solid-app/").uri);
 // get the reactive container and read it
 const mainContainer = useResource(mainContainerUri);
 

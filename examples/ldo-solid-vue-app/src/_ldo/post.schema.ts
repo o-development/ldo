@@ -73,8 +73,7 @@ export const postSchema: Schema = {
                   type: "Annotation",
                   predicate: "http://www.w3.org/2000/01/rdf-schema#comment",
                   object: {
-                    value:
-                      "Date when this media object was uploaded to this site.",
+                    value: "Date when this media object was uploaded to this site.",
                   },
                 },
               ],

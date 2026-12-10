@@ -64,8 +64,7 @@ export const solidProfileSchema: Schema = {
                   type: "Annotation",
                   predicate: "http://www.w3.org/2000/01/rdf-schema#comment",
                   object: {
-                    value:
-                      "The formatted name of a person. Example: John Smith",
+                    value: "The formatted name of a person. Example: John Smith",
                   },
                 },
               ],
@@ -92,8 +91,7 @@ export const solidProfileSchema: Schema = {
             {
               type: "TripleConstraint",
               predicate: "http://www.w3.org/2006/vcard/ns#hasAddress",
-              valueExpr:
-                "https://shaperepo.com/schemas/solidProfile#AddressShape",
+              valueExpr: "https://shaperepo.com/schemas/solidProfile#AddressShape",
               min: 0,
               max: -1,
               annotations: [
@@ -109,8 +107,7 @@ export const solidProfileSchema: Schema = {
             {
               type: "TripleConstraint",
               predicate: "http://www.w3.org/2006/vcard/ns#hasEmail",
-              valueExpr:
-                "https://shaperepo.com/schemas/solidProfile#EmailShape",
+              valueExpr: "https://shaperepo.com/schemas/solidProfile#EmailShape",
               min: 0,
               max: -1,
               annotations: [
@@ -164,8 +161,7 @@ export const solidProfileSchema: Schema = {
             {
               type: "TripleConstraint",
               predicate: "http://www.w3.org/2006/vcard/ns#hasTelephone",
-              valueExpr:
-                "https://shaperepo.com/schemas/solidProfile#PhoneNumberShape",
+              valueExpr: "https://shaperepo.com/schemas/solidProfile#PhoneNumberShape",
               min: 0,
               max: -1,
               annotations: [
@@ -212,8 +208,7 @@ export const solidProfileSchema: Schema = {
                   type: "Annotation",
                   predicate: "http://www.w3.org/2000/01/rdf-schema#comment",
                   object: {
-                    value:
-                      "The name of the organization with which the person is affiliated",
+                    value: "The name of the organization with which the person is affiliated",
                   },
                 },
               ],
@@ -232,8 +227,7 @@ export const solidProfileSchema: Schema = {
                   type: "Annotation",
                   predicate: "http://www.w3.org/2000/01/rdf-schema#comment",
                   object: {
-                    value:
-                      "The name of the person's role in their organization",
+                    value: "The name of the person's role in their organization",
                   },
                 },
               ],
@@ -241,8 +235,7 @@ export const solidProfileSchema: Schema = {
             {
               type: "TripleConstraint",
               predicate: "http://www.w3.org/ns/auth/acl#trustedApp",
-              valueExpr:
-                "https://shaperepo.com/schemas/solidProfile#TrustedAppShape",
+              valueExpr: "https://shaperepo.com/schemas/solidProfile#TrustedAppShape",
               min: 0,
               max: -1,
               annotations: [
@@ -250,8 +243,7 @@ export const solidProfileSchema: Schema = {
                   type: "Annotation",
                   predicate: "http://www.w3.org/2000/01/rdf-schema#comment",
                   object: {
-                    value:
-                      "A list of app origins that are trusted by this user",
+                    value: "A list of app origins that are trusted by this user",
                   },
                 },
               ],
@@ -259,8 +251,7 @@ export const solidProfileSchema: Schema = {
             {
               type: "TripleConstraint",
               predicate: "http://www.w3.org/ns/auth/cert#key",
-              valueExpr:
-                "https://shaperepo.com/schemas/solidProfile#RSAPublicKeyShape",
+              valueExpr: "https://shaperepo.com/schemas/solidProfile#RSAPublicKeyShape",
               min: 0,
               max: -1,
               annotations: [
@@ -286,8 +277,7 @@ export const solidProfileSchema: Schema = {
                   type: "Annotation",
                   predicate: "http://www.w3.org/2000/01/rdf-schema#comment",
                   object: {
-                    value:
-                      "The user's LDP inbox to which apps can post notifications",
+                    value: "The user's LDP inbox to which apps can post notifications",
                   },
                 },
               ],
@@ -325,8 +315,7 @@ export const solidProfileSchema: Schema = {
                   type: "Annotation",
                   predicate: "http://www.w3.org/2000/01/rdf-schema#comment",
                   object: {
-                    value:
-                      "The location of a Solid storage server related to this WebId",
+                    value: "The location of a Solid storage server related to this WebId",
                   },
                 },
               ],
@@ -384,8 +373,7 @@ export const solidProfileSchema: Schema = {
                   type: "Annotation",
                   predicate: "http://www.w3.org/2000/01/rdf-schema#comment",
                   object: {
-                    value:
-                      "A registry of all types used on the user's Pod (for public access)",
+                    value: "A registry of all types used on the user's Pod (for public access)",
                   },
                 },
               ],
@@ -404,8 +392,7 @@ export const solidProfileSchema: Schema = {
                   type: "Annotation",
                   predicate: "http://www.w3.org/2000/01/rdf-schema#comment",
                   object: {
-                    value:
-                      "A list of WebIds for all the people this user knows.",
+                    value: "A list of WebIds for all the people this user knows.",
                   },
                 },
               ],
@@ -456,8 +443,7 @@ export const solidProfileSchema: Schema = {
                   type: "Annotation",
                   predicate: "http://www.w3.org/2000/01/rdf-schema#comment",
                   object: {
-                    value:
-                      "The name of the user's locality (City, Town etc.) of residence",
+                    value: "The name of the user's locality (City, Town etc.) of residence",
                   },
                 },
               ],
@@ -495,8 +481,7 @@ export const solidProfileSchema: Schema = {
                   type: "Annotation",
                   predicate: "http://www.w3.org/2000/01/rdf-schema#comment",
                   object: {
-                    value:
-                      "The name of the user's region (State, Province etc.) of residence",
+                    value: "The name of the user's region (State, Province etc.) of residence",
                   },
                 },
               ],
@@ -637,8 +622,7 @@ export const solidProfileSchema: Schema = {
                   type: "Annotation",
                   predicate: "http://www.w3.org/2000/01/rdf-schema#comment",
                   object: {
-                    value:
-                      "The value of a phone number as a tel link (Example <tel:555-555-5555>)",
+                    value: "The value of a phone number as a tel link (Example <tel:555-555-5555>)",
                   },
                 },
               ],
