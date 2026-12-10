@@ -16,6 +16,7 @@
     "format": "prettier --write --experimental-cli src/"
   },
   "dependencies": {
+    "@ldo/solid-vue": "^1.0.0-alpha.53",
     "vue": "^3.5.42",
     "vue-router": "^5.3.1"
   },
