@@ -48,7 +48,7 @@ export class MockResource
     (
       changes: DatasetChanges<Quad>,
     ) => Promise<UpdateSuccess<any> | ResourceError<any>>
-  >((changes) => {
+  >(async (changes): Promise<UpdateSuccess<any>> => {
     this.context.dataset.bulk(changes);
     return new UpdateSuccess(this);
   });

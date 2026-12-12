@@ -15,7 +15,7 @@ export type InterfaceTraverserDefinition<Type extends InterfaceType<any>> = {
 
 export type UnionTraverserDefinition<Type extends UnionType<any>> = {
   kind: "union";
-  selector: (item: Type["type"]) => Type["typeNames"];
+  selector(item: Type["type"]): Type["typeNames"];
 };
 
 export type PrimitiveTraverserDefinition = {

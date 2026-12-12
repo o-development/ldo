@@ -21,9 +21,9 @@ export class BasicLdSet<T extends NonNullable<RawValue> = NonNullable<RawValue>>
 
   private hashFn(value: T): string {
     if (typeof value !== "object") return value.toString();
-    if (value[_getUnderlyingNode]) {
+    if (_getUnderlyingNode in value && value[_getUnderlyingNode]) {
       return (value[_getUnderlyingNode] as NamedNode | BlankNode).value;
-    } else if (!value["@id"]) {
+    } else if (!("@id" in value && value["@id"])) {
       return blankNode().value;
     } else if (typeof value["@id"] === "string") {
       return value["@id"];
