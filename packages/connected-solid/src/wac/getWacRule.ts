@@ -104,7 +104,9 @@ export async function getWacRuleWithAclUri(
     authorization: Authorization,
   ): void {
     authorization.mode?.forEach((mode) => {
-      accessModeList[mode["@id"].toLowerCase()] = true;
+      accessModeList[
+        mode["@id"].toLowerCase() as Lowercase<(typeof mode)["@id"]>
+      ] = true;
     });
   }
 

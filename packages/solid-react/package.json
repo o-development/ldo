@@ -18,7 +18,8 @@
     "prepublishOnly": "npm run build",
     "build:ldo": "ldo build --input src/shapes --output src/ldo",
     "lint:check": "eslint src/** --no-error-on-unmatched-pattern",
-    "lint": "npm run lint:check -- --fix"
+    "lint": "npm run lint:check -- --fix",
+    "type-check": "tsc --noEmit"
   },
   "repository": {
     "type": "git",
@@ -30,12 +31,22 @@
     "url": "https://github.com/o-development/ldo/issues"
   },
   "homepage": "https://github.com/o-development/ldo/tree/main/packages/solid-react#readme",
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0",
+    "@types/react": "^18.0.0 || ^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@types/react": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "@ldo/rdf-utils": "^1.0.0-alpha.53",
     "@rdfjs/types": "^1.0.1",
     "@testing-library/react": "^14.1.2",
-    "@types/react": "^18.3.29",
+    "@types/react": "^18.3.32",
     "jose": "^5.10.0",
+    "react": "^18.3.1",
     "start-server-and-test": "^2.0.3",
     "whatwg-fetch": "^3.6.20"
   },
@@ -44,9 +55,6 @@
     "@ldo/connected-solid": "^1.0.0-alpha.53",
     "@ldo/react": "^1.0.0-alpha.53",
     "@uvdsl/solid-oidc-client-browser": "^0.2.2"
-  },
-  "peerDependencies": {
-    "react": "^18.0.0 || ^19.0.0"
   },
   "files": [
     "dist",

@@ -17,6 +17,7 @@
     "prepublishOnly": " npm run build",
     "lint:check": "eslint src/** --no-error-on-unmatched-pattern",
     "lint": "npm run lint:check -- --fix",
+    "type-check": "tsc --noEmit",
     "test:init": "rm -rf ./example-init && cp -R ./example-init-placeholder ./example-init && cd ./example-init && ../dist/index.js init",
     "test:create": "rm -rf ./example-create && ./dist/index.js create ./example-create"
   },

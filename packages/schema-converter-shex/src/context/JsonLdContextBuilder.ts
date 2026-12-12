@@ -4,6 +4,20 @@ import type { LdoJsonldContext } from "@ldo/jsonld-dataset-proxy";
 import { hashValueSetValue } from "./util/hashValueSetValue";
 
 /**
+ * The properties defined here are intended to be in the final JsonLd context
+ */
+export type LdoTermDefinition = ExpandedTermDefinition & {
+  "@isCollection"?: boolean;
+};
+
+/**
+ * The properties defined here are NOT intended to be in the final JsonLd context
+ */
+export type ExtendedTermDefinition = LdoTermDefinition & {
+  "@associatedValues"?: Set<string>;
+};
+
+/**
  * Name functions
  */
 export function iriToName(iri: string): string {
@@ -64,7 +78,7 @@ export class JsonLdContextBuilder {
   protected iriAnnotations: Record<string, Annotation[]> = {};
   public iriTypes: Record<
     string,
-    ExpandedTermDefinition | JsonLdContextBuilder
+    ExtendedTermDefinition | JsonLdContextBuilder
   > = {};
   protected generatedNames: Record<string, string> | undefined;
 
@@ -127,8 +141,8 @@ export class JsonLdContextBuilder {
           relevantBuilder.iriTypes[iri]["@associatedValues"] =
             associatedValuesSet;
         }
-      } else {
-        const curDef = relevantBuilder.iriTypes[iri];
+      } else if (!isJsonLdContextBuilder(relevantBuilder.iriTypes[iri])) {
+        const curDef: ExtendedTermDefinition = relevantBuilder.iriTypes[iri];
         const newDef = expandedTermDefinition;
         if (isContainer) {
           curDef["@isCollection"] = true;
@@ -154,7 +168,7 @@ export class JsonLdContextBuilder {
         if (curDef["@type"] && newDef["@type"]) {
           if (curDef["@type"] !== newDef["@type"]) {
             console.warn(
-              `You've specified that a specific field "${iri}" can have an object of multiple literal types (${curDef["@type"]} or ${newDef["@type"]}). This is not expressable in JSON-LD context, and we will randomly select one type to use.`,
+              `You've specified that a specific field "${iri}" can have an object of multiple literal types (${curDef["@type"]} or ${newDef["@type"]}). This is not expressible in JSON-LD context, and we will randomly select one type to use.`,
             );
           }
         }
@@ -218,11 +232,11 @@ export class JsonLdContextBuilder {
   }
 
   generateJsonldContext(): LdoJsonldContext {
-    const contextDefnition: LdoJsonldContext = {};
+    const contextDefinition: LdoJsonldContext = {};
     const namesMap = this.generateNames();
     Object.entries(namesMap).forEach(([iri, name]) => {
       if (this.iriTypes[iri]) {
-        let subContext: ExpandedTermDefinition = {
+        let subContext: ExtendedTermDefinition = {
           "@id":
             iri === "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
               ? "@type"
@@ -241,12 +255,12 @@ export class JsonLdContextBuilder {
         }
         delete subContext["@associatedValues"];
 
-        contextDefnition[name] = subContext;
+        contextDefinition[name] = subContext;
       } else {
-        contextDefnition[name] = iri;
+        contextDefinition[name] = iri;
       }
     });
 
-    return contextDefnition;
+    return contextDefinition;
   }
 }

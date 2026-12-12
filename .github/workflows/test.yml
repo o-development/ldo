@@ -24,5 +24,8 @@ jobs:
       - name: Build all packages in topological order
         run: npm run build
 
+      - name: Check TypeScript issues
+        run: npm run type-check
+
       - name: Run tests
         run: npm test

@@ -21,7 +21,7 @@ export default defineConfig({
   },
   test: {
     globals: true,
-    setupFiles: ["../../vitest.jest-compat.ts"],
+    setupFiles: [],
     coverage: {
       provider: "istanbul",
     },

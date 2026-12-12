@@ -348,6 +348,7 @@ describe("Integration Tests", () => {
         const post = useSubject(PostShShapeType, `${SAMPLE_DATA_URI}#Post1`);
         if (resource.isLoading() || !post) return <p>loading</p>;
 
+        // @ts-expect-error Testing unexpected key
         return <p role="value">{typeof post[Symbol.hasInstance]}</p>;
       };
       render(
@@ -691,6 +692,7 @@ describe("Integration Tests", () => {
     const linkQuery = {
       name: true,
       knows: {
+        "@id": true,
         name: true,
       },
     } as const;

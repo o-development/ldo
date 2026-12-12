@@ -164,7 +164,7 @@ export interface IConnectedLdoDataset<Plugins extends ConnectedPlugin[]>
   >(
     name: Name,
     context: Plugin["types"]["context"],
-  );
+  ): void;
 
   usingType<Type extends LdoBase>(
     shapeType: ShapeType<Type>,

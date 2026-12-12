@@ -11,6 +11,11 @@ export function isProxy(
   return isSubjectProxy(someObject) || isSetProxy(someObject);
 }
 
+export function getProxyFromObject(object: ObjectLike): SubjectProxy;
+export function getProxyFromObject(object: LdSet<ObjectLike>): SetProxy;
+export function getProxyFromObject(
+  object: ObjectLike | LdSet<ObjectLike>,
+): SubjectProxy | SetProxy;
 export function getProxyFromObject(
   object: ObjectLike | LdSet<ObjectLike>,
 ): SubjectProxy | SetProxy {

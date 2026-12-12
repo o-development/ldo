@@ -21,6 +21,7 @@
     "test": "vitest run --coverage",
     "lint:check": "eslint . --ext .js,.ts,.svelte --no-error-on-unmatched-pattern",
     "lint": "npm run lint:check -- --fix",
+    "type-check": "tsc --noEmit",
     "format": "prettier --write .",
     "prepublishOnly": "npm run build",
     "remove-dist": "rimraf dist/"

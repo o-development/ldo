@@ -19,7 +19,7 @@ export type InstanceNodeFor<
     : Types[TN] extends UnionType<keyof Types>
     ? UnionInstanceNode<Types, TN, Types[TN]>
     : Types[TN] extends PrimitiveType
-    ? PrimitiveInstanceNode<Types, TypeName, Types[TN]>
+    ? PrimitiveInstanceNode<Types, TN, Types[TN]>
     : never;
 }[TypeName];
 

@@ -15,7 +15,6 @@ import {
   _proxyContext,
   _isLangString,
   _getUnderlyingMatch,
-  _getUnderlyingNode,
   _writeGraphs,
 } from "../types";
 import type { ProxyContext } from "../ProxyContext";
