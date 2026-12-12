@@ -1,6 +1,6 @@
 {
   "name": "@ldo/type-traverser",
-  "version": "1.0.0-alpha.53",
+  "version": "1.0.0-test-release.1",
   "description": "An organized way to traverse over objects using typescript",
   "type": "module",
   "main": "./dist/index.js",
