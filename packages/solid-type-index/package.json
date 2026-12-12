@@ -1,6 +1,6 @@
 {
   "name": "@ldo/solid-type-index",
-  "version": "1.0.0-alpha.53",
+  "version": "1.0.0-alpha.54",
   "description": "Solid Type Index support for LDO",
   "type": "module",
   "main": "./dist/index.js",
@@ -39,10 +39,10 @@
   },
   "dependencies": {
     "@ldo/connected": "^1.0.0-alpha.53",
-    "@ldo/connected-solid": "^1.0.0-alpha.53",
+    "@ldo/connected-solid": "^1.0.0-alpha.54",
     "@ldo/ldo": "^1.0.0-alpha.53",
     "@ldo/rdf-utils": "^1.0.0-alpha.53",
-    "@ldo/solid-react": "^1.0.0-alpha.53",
+    "@ldo/solid-react": "^1.0.0-alpha.54",
     "@rdfjs/types": "^1.0.1"
   },
   "files": [

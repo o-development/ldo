@@ -1,6 +1,6 @@
 {
   "name": "@ldo/solid-react",
-  "version": "1.0.0-alpha.53",
+  "version": "1.0.0-alpha.54",
   "description": "A React library for LDO and Solid",
   "type": "module",
   "main": "./dist/index.js",
@@ -41,7 +41,7 @@
   },
   "dependencies": {
     "@ldo/connected": "^1.0.0-alpha.53",
-    "@ldo/connected-solid": "^1.0.0-alpha.53",
+    "@ldo/connected-solid": "^1.0.0-alpha.54",
     "@ldo/react": "^1.0.0-alpha.53",
     "@uvdsl/solid-oidc-client-browser": "^0.2.2"
   },
