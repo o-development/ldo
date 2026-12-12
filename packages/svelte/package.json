@@ -1,6 +1,6 @@
 {
   "name": "@ldo/svelte",
-  "version": "1.0.0-test-release.1",
+  "version": "1.0.0-test-release.2",
   "description": "A Svelte library for LDO.",
   "type": "module",
   "main": "./dist/index.js",
@@ -36,7 +36,7 @@
   },
   "homepage": "https://github.com/o-development/ldo/tree/main/packages/svelte#readme",
   "devDependencies": {
-    "@ldo/test-solid-server": "^1.0.0-test-release.1",
+    "@ldo/test-solid-server": "^1.0.0-test-release.2",
     "@sveltejs/vite-plugin-svelte": "^2.5.3",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/svelte": "^5.2.7",
@@ -58,11 +58,11 @@
     "svelte": "^3.50.0"
   },
   "dependencies": {
-    "@ldo/connected": "^1.0.0-test-release.1",
-    "@ldo/jsonld-dataset-proxy": "^1.0.0-test-release.1",
-    "@ldo/ldo": "^1.0.0-test-release.1",
-    "@ldo/rdf-utils": "^1.0.0-test-release.1",
-    "@ldo/subscribable-dataset": "^1.0.0-test-release.1",
+    "@ldo/connected": "^1.0.0-test-release.2",
+    "@ldo/jsonld-dataset-proxy": "^1.0.0-test-release.2",
+    "@ldo/ldo": "^1.0.0-test-release.2",
+    "@ldo/rdf-utils": "^1.0.0-test-release.2",
+    "@ldo/subscribable-dataset": "^1.0.0-test-release.2",
     "tsx": "^4.19.4"
   },
   "files": [

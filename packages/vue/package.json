@@ -1,6 +1,6 @@
 {
   "name": "@ldo/vue",
-  "version": "1.0.0-test-release.1",
+  "version": "1.0.0-test-release.2",
   "description": "A Vue library for LDO",
   "type": "module",
   "main": "./dist/index.js",
@@ -37,17 +37,17 @@
   },
   "homepage": "https://github.com/o-development/ldo/tree/main/packages/vue#readme",
   "dependencies": {
-    "@ldo/connected": "^1.0.0-test-release.1",
-    "@ldo/jsonld-dataset-proxy": "^1.0.0-test-release.1",
-    "@ldo/ldo": "^1.0.0-test-release.1",
-    "@ldo/rdf-utils": "^1.0.0-test-release.1"
+    "@ldo/connected": "^1.0.0-test-release.2",
+    "@ldo/jsonld-dataset-proxy": "^1.0.0-test-release.2",
+    "@ldo/ldo": "^1.0.0-test-release.2",
+    "@ldo/rdf-utils": "^1.0.0-test-release.2"
   },
   "peerDependencies": {
     "vue": "^3.3.0"
   },
   "devDependencies": {
-    "@ldo/connected-solid": "^1.0.0-test-release.1",
-    "@ldo/test-solid-server": "^1.0.0-test-release.1",
+    "@ldo/connected-solid": "^1.0.0-test-release.2",
+    "@ldo/test-solid-server": "^1.0.0-test-release.2",
     "@types/shexj": "^2.1.7",
     "vue": "^3.5.43"
   },

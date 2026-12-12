@@ -1,6 +1,6 @@
 {
   "name": "@ldo/jsonld-dataset-proxy",
-  "version": "1.0.0-test-release.1",
+  "version": "1.0.0-test-release.2",
   "description": "",
   "type": "module",
   "main": "./dist/index.js",
@@ -49,9 +49,9 @@
     "node": ">=20.19.0"
   },
   "dependencies": {
-    "@ldo/dataset": "^1.0.0-test-release.1",
-    "@ldo/rdf-utils": "^1.0.0-test-release.1",
-    "@ldo/subscribable-dataset": "^1.0.0-test-release.1",
+    "@ldo/dataset": "^1.0.0-test-release.2",
+    "@ldo/rdf-utils": "^1.0.0-test-release.2",
+    "@ldo/subscribable-dataset": "^1.0.0-test-release.2",
     "@rdfjs/types": "^1.1.0",
     "jsonld2graphobject": "^0.0.4"
   },

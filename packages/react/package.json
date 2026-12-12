@@ -1,6 +1,6 @@
 {
   "name": "@ldo/react",
-  "version": "1.0.0-test-release.1",
+  "version": "1.0.0-test-release.2",
   "description": "A React library for LDO.",
   "type": "module",
   "main": "./dist/index.js",
@@ -42,11 +42,11 @@
     "vitest": "^3.2.4"
   },
   "dependencies": {
-    "@ldo/connected": "^1.0.0-test-release.1",
-    "@ldo/jsonld-dataset-proxy": "^1.0.0-test-release.1",
-    "@ldo/ldo": "^1.0.0-test-release.1",
-    "@ldo/rdf-utils": "^1.0.0-test-release.1",
-    "@ldo/subscribable-dataset": "^1.0.0-test-release.1"
+    "@ldo/connected": "^1.0.0-test-release.2",
+    "@ldo/jsonld-dataset-proxy": "^1.0.0-test-release.2",
+    "@ldo/ldo": "^1.0.0-test-release.2",
+    "@ldo/rdf-utils": "^1.0.0-test-release.2",
+    "@ldo/subscribable-dataset": "^1.0.0-test-release.2"
   },
   "files": [
     "dist",
