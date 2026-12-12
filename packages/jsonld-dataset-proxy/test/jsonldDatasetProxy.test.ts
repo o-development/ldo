@@ -18,6 +18,8 @@ import {
   _writeGraphs,
   set,
   SetProxy,
+  isSubjectProxy,
+  isSetProxy,
 } from "../src/index";
 import type { ObservationShape, PatientShape } from "./patientExampleData";
 import {
@@ -47,7 +49,7 @@ import {
   type Bender,
 } from "./scopedExampleData";
 import { WildcardSubjectSetProxy } from "../src/setProxy/WildcardSubjectSetProxy";
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, vi, assert } from "vitest";
 
 global.console.warn = () => {};
 
@@ -660,6 +662,7 @@ const testJsonldDatasetProxy = (patientContext: LdoJsonldContext) => () => {
       const [dataset, observation] = await getTinyLoadedDataset();
       const patient1 = observation.subject!;
       patient1["@id"] = undefined;
+      assert(isSubjectProxy(patient1));
       const underlyingNode = patient1[_getUnderlyingNode];
       expect(underlyingNode.termType).toBe("BlankNode");
       expect(dataset.match(underlyingNode).size).toBe(3);
@@ -669,6 +672,7 @@ const testJsonldDatasetProxy = (patientContext: LdoJsonldContext) => () => {
         .roommate!.toArray()[0]!
         .roommate!.toArray()[0];
       expect(roommatesRoommate.name).toContain("Garrett");
+      assert(isSubjectProxy(roommatesRoommate));
       expect(roommatesRoommate[_getUnderlyingNode].termType).toBe("BlankNode");
       expect(roommatesRoommate[_getUnderlyingNode].equals(underlyingNode)).toBe(
         true,
@@ -707,9 +711,11 @@ const testJsonldDatasetProxy = (patientContext: LdoJsonldContext) => () => {
       const roommate1 = observation.subject!.roommate!.toArray()[0];
       observation.subject!.roommate!.delete(roommate1);
       expect(dataset.size).toBe(originalDatasetSize - 1);
+      assert(isSubjectProxy(roommate1));
+      assert(isSubjectProxy(observation.subject));
       expect(
         dataset.match(
-          observation.subject![_getUnderlyingNode],
+          observation.subject[_getUnderlyingNode],
           null,
           roommate1[_getUnderlyingNode],
         ).size,
@@ -889,6 +895,16 @@ const testJsonldDatasetProxy = (patientContext: LdoJsonldContext) => () => {
       );
     });
 
+    function isIterableOf<I extends Iterable<unknown>, T>(
+      iterable: I,
+      guard: (item: unknown) => item is T,
+    ): iterable is I & Iterable<T> {
+      for (const item of iterable) {
+        if (!guard(item)) return false;
+      }
+      return true;
+    }
+
     it("allows rdf bankNodes to be added to a set", async () => {
       const [, observation] = await getTinyLoadedDataset();
       const blank = blankNode();
@@ -896,8 +912,10 @@ const testJsonldDatasetProxy = (patientContext: LdoJsonldContext) => () => {
         // @ts-expect-error This isn't technically allowed by the generated types
         blank,
       );
+      assert(observation.subject?.roommate);
+      assert(isIterableOf(observation.subject?.roommate, isSubjectProxy));
       expect(
-        observation.subject?.roommate?.map((r) => r[_getUnderlyingNode]),
+        [...observation.subject?.roommate].map((r) => r[_getUnderlyingNode]),
       ).toContain(blank);
     });
 
@@ -923,6 +941,7 @@ const testJsonldDatasetProxy = (patientContext: LdoJsonldContext) => () => {
       const context = patientContext;
       const builder = jsonldDatasetProxy(dataset, context);
       const observation = builder.fromSubject(entryNode);
+      assert(isSubjectProxy(observation));
       expect(observation[_getUnderlyingDataset]).toBe(dataset);
       expect(observation[_getUnderlyingNode].value).toBe(
         "http://example.com/Observation1",
@@ -931,13 +950,16 @@ const testJsonldDatasetProxy = (patientContext: LdoJsonldContext) => () => {
       expect(observation[_proxyContext].writeGraphs[0].termType).toBe(
         "DefaultGraph",
       );
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-      const roommateArr = observation.subject!.roommate!;
+
+      const subject = observation.subject as PatientShape;
+
+      const roommateArr = subject.roommate;
+      assert(isSetProxy(roommateArr));
       expect(roommateArr[_getUnderlyingDataset]).toBe(dataset);
       expect(roommateArr[_isSubjectOriented]).toBe(false);
       const match = roommateArr[_getUnderlyingMatch];
-      expect(match[0].value).toBe("http://example.com/Patient1");
-      expect(match[1].value).toBe("http://hl7.org/fhir/roommate");
+      expect(match[0]?.value).toBe("http://example.com/Patient1");
+      expect(match[1]?.value).toBe("http://hl7.org/fhir/roommate");
       expect(match[2]).toBe(null);
       expect(match[3]).toBe(null);
     });
@@ -1052,6 +1074,7 @@ const testJsonldDatasetProxy = (patientContext: LdoJsonldContext) => () => {
         namedNode("http://www.w3.org/1999/02/22-rdf-syntax-ns#type"),
       );
       expect(patients).toBeInstanceOf(WildcardSubjectSetProxy);
+      assert(isSetProxy(patients));
       expect(patients[_isSubjectOriented]).toBe(true);
       expect(
         patients.has({

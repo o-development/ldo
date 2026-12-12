@@ -3,7 +3,7 @@ import { MockResource } from "./MockResource.js";
 import { v4 } from "uuid";
 
 /**
- * The Type of the SolidConnectedContext
+ * The Type of the MockConnectedContext
  */
 export interface MockConnectedContext {}
 

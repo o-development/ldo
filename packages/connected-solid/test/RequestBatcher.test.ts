@@ -1,4 +1,7 @@
-import type { WaitingProcess } from "../src/util/RequestBatcher";
+import type {
+  WaitingProcess,
+  WaitingProcessOptions,
+} from "../src/util/RequestBatcher";
 import { RequestBatcher } from "../src/util/RequestBatcher";
 import { describe, it, expect, vi } from "vitest";
 
@@ -19,7 +22,10 @@ describe("RequestBatcher", () => {
     });
     const perform4 = vi.fn(perform);
 
-    const modifyQueue = (queue, currentlyProcessing, input: [string]) => {
+    const modifyQueue: WaitingProcessOptions<
+      [string],
+      unknown
+    >["modifyQueue"] = (queue, currentlyProcessing, input) => {
       const last = queue[queue.length - 1];
       if (last?.name === "read") {
         (last as ReadWaitingProcess).args[0] += input;

@@ -98,7 +98,9 @@ export class ConnectedLdoDataset<
       dataset: this,
     };
     this.plugins.forEach(
-      (plugin) => (this.context[plugin.name] = plugin.initialContext),
+      (plugin: Plugins[number]) =>
+        (this.context[plugin.name as Plugins[number]["name"]] =
+          plugin.initialContext),
     );
   }
 

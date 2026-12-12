@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { MultiMap } from "../transformer/transformerSubTraversers/util/MultiMap";
 import type { TraverserTypes } from "../traverser/TraverserTypes";
 import {
@@ -7,6 +6,7 @@ import {
 } from "./nodes/createInstanceNodeFor";
 import type { TraverserDefinitions } from "../traverser/TraverserDefinition";
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export class InstanceGraph<Types extends TraverserTypes<any>> {
   protected objectMap: MultiMap<
     object,
@@ -23,22 +23,22 @@ export class InstanceGraph<Types extends TraverserTypes<any>> {
     instance: unknown,
     typeName: TypeName,
   ): InstanceNodeFor<Types, TypeName> {
-    let potentialNode;
+    let potentialNode: InstanceNodeFor<Types, TypeName> | undefined;
     // Skip the cache for Primitive Nodes
-    const isCachable =
+    const isCacheable =
       this.traverserDefinitions[typeName].kind !== "primitive" &&
       typeof instance === "object" &&
       instance != null;
 
-    if (isCachable) {
-      potentialNode = this.objectMap.get(instance, typeName);
+    if (isCacheable) {
+      potentialNode = this.objectMap.get(instance, typeName) as InstanceNodeFor<
+        Types,
+        TypeName
+      >;
     }
-    if (potentialNode) return potentialNode as InstanceNodeFor<Types, TypeName>;
+    if (potentialNode) return potentialNode;
     const newNode = createInstanceNodeFor(instance, typeName, this);
-    if (isCachable) {
-      // TODO: Figure out why this is a ts error
-      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-      // @ts-ignore
+    if (isCacheable) {
       this.objectMap.set(instance, typeName, newNode);
     }
     newNode._recursivelyBuildChildren();

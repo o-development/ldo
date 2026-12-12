@@ -11,6 +11,7 @@
     "build": "lerna run build",
     "lint": "lerna run lint",
     "lint:check": "lerna run lint:check",
+    "type-check": "lerna run type-check",
     "format": "prettier . --write",
     "clean": "lerna clean --yes && lerna run remove-dist && rimraf node_modules",
     "publish": "lerna publish --no-private",
