@@ -1,6 +1,6 @@
 {
   "name": "@ldo/vue",
-  "version": "1.0.0-alpha.53",
+  "version": "1.0.0-alpha.54",
   "description": "A Vue library for LDO",
   "type": "module",
   "main": "./dist/index.js",
@@ -46,7 +46,7 @@
     "vue": "^3.3.0"
   },
   "devDependencies": {
-    "@ldo/connected-solid": "^1.0.0-alpha.53",
+    "@ldo/connected-solid": "^1.0.0-alpha.54",
     "@ldo/test-solid-server": "^1.0.0-alpha.53",
     "@types/shexj": "^2.1.7",
     "vue": "^3.5.43"

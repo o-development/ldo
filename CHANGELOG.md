@@ -6,8 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 ## [Unreleased]
 
+## [1.0.0-alpha.54] - 2026-12-12
+
 ### Added
 
+- **vue:** Add [Vue](https://vuejs.org) support with `@ldo/vue` package. ([#171](https://github.com/o-development/ldo/pull/171))
 - **solid-vue:** Add Solid + Vue support with `@ldo/solid-vue` package. It provides `@ldo/vue` integration with Solid dataset and Solid auth session and additional Solid-specific Vue composables. ([#173](https://github.com/o-development/ldo/pull/173))
 
 ## [1.0.0-alpha.53] - 2026-11-16
@@ -15,7 +18,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 ### Added
 
 - **connected-solid:** Read links from Link header of a Solid resource. (#165)
-- **vue:** Add [Vue](https://vuejs.org) support with `@ldo/vue` package. ([#171](https://github.com/o-development/ldo/pull/171))
 - **solid-react:** Implement OIDC register flow when calling `signUp` of `useSolidAuth` React hook. (56d76dcb24e03cc6a21dc0da95d50e0e4c7318ec)
 
 ### Changed
@@ -45,6 +47,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 Everything until this point.
 
-[unreleased]: https://github.com/o-development/ldo/compare/v1.0.0-alpha.53...HEAD
+[unreleased]: https://github.com/o-development/ldo/compare/v1.0.0-alpha.54...HEAD
+[1.0.0-alpha.54]: https://github.com/o-development/ldo/releases/tag/v1.0.0-alpha.54
 [1.0.0-alpha.53]: https://github.com/o-development/ldo/releases/tag/v1.0.0-alpha.53
 [1.0.0-alpha.51]: https://github.com/o-development/ldo/releases/tag/v1.0.0-alpha.51
