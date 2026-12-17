@@ -218,7 +218,7 @@ export class SolidLeaf extends SolidResource {
    * A helper method updates this leaf's internal state upon read success
    * @param result - the result of the read success
    */
-  protected updateWithReadSuccess(
+  public updateWithReadSuccess(
     result: BinaryReadSuccess | DataReadSuccess | AbsentReadSuccess<this>,
   ): void {
     super.updateWithReadSuccess(result);

@@ -134,7 +134,7 @@ export class SolidContainer extends SolidResource {
    * A helper method updates this container's internal state upon read success
    * @param result - the result of the read success
    */
-  protected updateWithReadSuccess(
+  public updateWithReadSuccess(
     result: ReadSuccess<this> | ContainerReadSuccess,
   ): void {
     super.updateWithReadSuccess(result);

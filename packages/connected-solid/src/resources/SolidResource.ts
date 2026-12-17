@@ -4,6 +4,7 @@ import type {
   IgnoredInvalidUpdateSuccess,
   ReadSuccess,
   Resource,
+  ResourceError,
   ResourceEventEmitter,
   ResourceSuccess,
   SubscriptionCallbacks,
@@ -17,10 +18,14 @@ import type { WacRule } from "../wac/WacRule";
 import type { NotificationSubscription } from "@ldo/connected";
 import { Websocket2023NotificationSubscription } from "../notifications/Websocket2023NotificationSubscription";
 import { getParentUri } from "../util/rdfUtils";
-import { isReadSuccess } from "../requester/results/success/SolidReadSuccess";
+import {
+  isReadSuccess,
+  isRedirectedReadSuccess,
+} from "../requester/results/success/SolidReadSuccess";
 import type {
   ReadContainerResult,
   ReadLeafResult,
+  ReadResultError,
 } from "../requester/requests/readResource";
 import { DeleteSuccess } from "../requester/results/success/DeleteSuccess";
 import {
@@ -57,6 +62,7 @@ import {
 } from "../requester/requests/getStorageDescription";
 import { GetStorageDescriptionUriSuccess } from "../requester/results/success/StorageDescriptionSuccess";
 import { getHeaders } from "../getHeaders";
+import { isRedirectedReadError } from "../requester/results/error/RedirectedReadError";
 
 /**
  * Statuses shared between both Leaf and Container
@@ -85,6 +91,12 @@ export abstract class SolidResource
    * The type of resource (leaf or container)
    */
   abstract readonly type: "SolidLeaf" | "SolidContainer";
+
+  /**
+   * @internal
+   * The Resource this Resource redirected to
+   */
+  protected _redirectedTo?: SolidLeaf | SolidContainer;
 
   /**
    * The status of the last request made for this resource
@@ -177,6 +189,13 @@ export abstract class SolidResource
    * GETTERS
    * ===========================================================================
    */
+
+  /**
+   * A resource the read request has been redirected to.
+   */
+  get redirectedTo() {
+    return this._redirectedTo;
+  }
 
   /**
    * Checks to see if this resource is loading in any way
@@ -414,9 +433,30 @@ export abstract class SolidResource
    * A helper method updates this resource's internal state upon read success
    * @param result - the result of the read success
    */
-  protected updateWithReadSuccess(result: ReadSuccess<Resource>) {
+  public updateWithReadSuccess(result: ReadSuccess<Resource>) {
     this.absent = result.type === "absentReadSuccess";
     this.didInitialFetch = true;
+
+    if (isRedirectedReadSuccess(result)) {
+      // first of all, update the final resource as success
+      result.redirectResult.resource.updateWithReadSuccess(
+        // @ts-expect-error We're passing too generic type to SolidLeaf and SolidContainer method
+        result.redirectResult,
+      );
+      this._redirectedTo = result.redirectResult.resource;
+      this.absent = undefined;
+    }
+  }
+
+  /**
+   * @internal
+   */
+  private updateWithReadError(result: ResourceError<Resource>) {
+    if (isRedirectedReadError(result)) {
+      this._redirectedTo = result.redirectResult.resource as
+        | SolidLeaf
+        | SolidContainer;
+    }
   }
 
   /**
@@ -428,6 +468,7 @@ export abstract class SolidResource
     const result = await this.requester.read();
     this.status = result;
     if (result.isError) {
+      this.updateWithReadError(result);
       this.emit("update");
       return result;
     }
@@ -680,7 +721,9 @@ export abstract class SolidResource
   async getRootContainerFromStorageDescription(options?: {
     ignoreCache: boolean;
   }): Promise<
-    SolidContainer | GetStorageDescriptionUriError<SolidContainer | SolidLeaf>
+    | SolidContainer
+    | GetStorageDescriptionUriError<SolidContainer | SolidLeaf>
+    | ReadResultError<SolidLeaf>
   > {
     let rootContainerUri: SolidContainerUri;
 
