@@ -241,14 +241,18 @@ async function testRequestLoads<ReturnVal>(
   const [returnVal] = await Promise.all([
     request(),
     (async () => {
-      Object.entries(allLoadingValues).forEach(([key, value]) => {
-        if (
-          loadingResource.type === "SolidContainer" &&
-          (key === "isUploading" || key === "isUpdating")
-        ) {
-          return;
+      (
+        Object.entries(allLoadingValues) as [
+          keyof typeof loadingValues,
+          boolean,
+        ][]
+      ).forEach(([key, value]) => {
+        if (loadingResource.type === "SolidContainer") {
+          if (key === "isUploading" || key === "isUpdating") return;
+          expect(loadingResource[key]()).toBe(value);
+        } else {
+          expect(loadingResource[key]()).toBe(value);
         }
-        expect(loadingResource[key]()).toBe(value);
       });
     })(),
   ]);

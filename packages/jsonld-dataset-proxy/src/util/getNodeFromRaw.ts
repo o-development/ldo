@@ -14,7 +14,7 @@ export function getNodeFromRawObject(
   } else if (!item["@id"]) {
     return blankNode();
   } else if (typeof item["@id"] === "string") {
-    // Purposly do not include typeName because we don't want to reference
+    // Purposely do not include typeName because we don't want to reference
     // nested context
     return namedNode(contextUtil.keyToIri(item["@id"], []));
   } else {

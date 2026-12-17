@@ -54,7 +54,7 @@ export async function initTypeIndex(
  * @param dataset
  */
 export async function createIndex(
-  webId,
+  webId: string,
   profileFolder: SolidContainer,
   dataset: ConnectedLdoDataset<
     (SolidConnectedPlugin | ConnectedPlugin<any, any, any, any>)[]

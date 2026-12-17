@@ -7,7 +7,7 @@ import type {
 } from "../types/ILinkQuery";
 import type { ConnectedPlugin } from "../types/ConnectedPlugin";
 import type { SubjectNode } from "@ldo/rdf-utils";
-import { exploreLinks } from "./exploreLinks";
+import { exploreLinks, type ExploreLinksOptions } from "./exploreLinks";
 import type { IConnectedLdoDataset } from "../types/IConnectedLdoDataset";
 import type { IConnectedLdoBuilder } from "../types/IConnectedLdoBuilder";
 import { v4 } from "uuid";
@@ -188,7 +188,7 @@ export class ResourceLinkQuery<
       );
 
       // Only add the listeners if we're currently subscribed
-      const exploreOptions = this.curOnDataChanged
+      const exploreOptions: ExploreLinksOptions<Plugins> = this.curOnDataChanged
         ? {
             onCoveredDataChanged: this.curOnDataChanged,
             onResourceEncountered: async (resource) => {
@@ -206,7 +206,7 @@ export class ResourceLinkQuery<
                 return;
               }
               // Otherwise begin the subscription
-              let resolve;
+              let resolve!: () => void;
               this.resourcesWithSubscriptionInProgress[resource.uri] =
                 new Promise<void>((res) => {
                   resolve = res;
@@ -242,7 +242,7 @@ export class ResourceLinkQuery<
     return subscriptionId;
   }
 
-  private async unsubscribeFromResource(uri) {
+  private async unsubscribeFromResource(uri: string) {
     const resource = this.parentDataset.getResource(uri);
     const unsubscribeId = this.activeResourceSubscriptions[uri];
     delete this.activeResourceSubscriptions[uri];

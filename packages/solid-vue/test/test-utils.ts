@@ -49,7 +49,7 @@ export class MockSharedWorker implements SharedWorker {
   port: MessagePort;
   onerror = null;
 
-  constructor(_url, _options) {
+  constructor(_url: string | URL, _options?: string | WorkerOptions) {
     this.port = {
       onmessage: null,
     } as MessagePort;
