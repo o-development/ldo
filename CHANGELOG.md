@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- **connected-solid:** Handle redirects gracefully.
+
 ## [1.0.0-alpha.54] - 2026-12-12
 
 ### Added

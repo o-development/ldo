@@ -1,4 +1,4 @@
-import type { ConnectedResult } from "@ldo/connected";
+import type { AbsentReadSuccess, ConnectedResult } from "@ldo/connected";
 import { ReadSuccess, type Resource } from "@ldo/connected";
 import type { SolidLeaf } from "../../../resources/SolidLeaf";
 import type { SolidContainer } from "../../../resources/SolidContainer";
@@ -60,6 +60,35 @@ export class ContainerReadSuccess extends ReadSuccess<SolidContainer> {
 }
 
 /**
+ * Indicates that the read request was redirected and successful.
+ */
+export class RedirectedReadSuccess<
+  ResourceType extends Resource,
+> extends ReadSuccess<ResourceType> {
+  readonly type = "redirectedReadSuccess";
+
+  constructor(
+    resource: ResourceType,
+    recalledFromMemory: boolean,
+    public redirectResult:
+      | BinaryReadSuccess
+      | DataReadSuccess
+      | AbsentReadSuccess<SolidLeaf>
+      | AbsentReadSuccess<SolidContainer>
+      | ContainerReadSuccess,
+  ) {
+    super(resource, recalledFromMemory);
+  }
+}
+
+export function isRedirectedReadSuccess<RT extends Resource>(
+  result: ReadSuccess<RT>,
+): result is RedirectedReadSuccess<RT> {
+  if (result.type === "redirectedReadSuccess") return true;
+  else return false;
+}
+
+/**
  * A helper function that checks to see if a result is a ReadSuccess result
  *
  * @param result - the result to check
@@ -72,6 +101,7 @@ export function isReadSuccess<ResourceType extends Resource>(
     result.type === "binaryReadSuccess" ||
     result.type === "dataReadSuccess" ||
     result.type === "absentReadSuccess" ||
-    result.type === "containerReadSuccess"
+    result.type === "containerReadSuccess" ||
+    result.type === "redirectedReadSuccess"
   );
 }

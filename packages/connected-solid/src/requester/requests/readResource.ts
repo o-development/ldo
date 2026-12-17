@@ -7,6 +7,7 @@ import type { DatasetRequestOptions } from "./requestOptions";
 import {
   BinaryReadSuccess,
   DataReadSuccess,
+  RedirectedReadSuccess,
 } from "../results/success/SolidReadSuccess";
 import { ContainerReadSuccess } from "../results/success/SolidReadSuccess";
 import { NoncompliantPodError } from "../results/error/NoncompliantPodError";
@@ -22,6 +23,7 @@ import {
   addResourceRdfToContainer,
 } from "../../util/rdfUtils";
 import { parseLinkHeader } from "../../getHeaders";
+import { RedirectedReadError } from "../results/error/RedirectedReadError";
 
 /**
  * All possible return values for reading a leaf
@@ -30,6 +32,7 @@ export type ReadLeafResult =
   | BinaryReadSuccess
   | DataReadSuccess
   | AbsentReadSuccess<SolidLeaf>
+  | RedirectedReadSuccess<SolidLeaf>
   | ReadResultError<SolidLeaf>;
 
 /**
@@ -38,16 +41,25 @@ export type ReadLeafResult =
 export type ReadContainerResult =
   | ContainerReadSuccess
   | AbsentReadSuccess<SolidContainer>
+  | RedirectedReadSuccess<SolidContainer>
   | ReadResultError<SolidContainer>;
+
+export type ReadResultErrorWithoutRedirect<ResourceType extends Resource> =
+  | HttpErrorResultType<ResourceType>
+  | NoncompliantPodError<ResourceType>
+  | UnexpectedHttpError<ResourceType>
+  | UnexpectedResourceError<ResourceType>;
 
 /**
  * All possible errors the readResource function can return
  */
 export type ReadResultError<ResourceType extends Resource> =
-  | HttpErrorResultType<ResourceType>
-  | NoncompliantPodError<ResourceType>
-  | UnexpectedHttpError<ResourceType>
-  | UnexpectedResourceError<ResourceType>;
+  | ReadResultErrorWithoutRedirect<ResourceType>
+  | RedirectedReadError<
+      ResourceType,
+      | ReadResultErrorWithoutRedirect<SolidLeaf>
+      | ReadResultErrorWithoutRedirect<SolidContainer>
+    >;
 
 /**
  * @internal
@@ -80,8 +92,9 @@ export async function readResource(
     const response = await fetch(resource.uri, {
       headers: { accept: "text/turtle, */*" },
     });
-    if (response.status === 404) {
-      // Clear existing data if present
+
+    // handle redirects
+    if (response.redirected && resource.uri !== response.url) {
       if (options?.dataset) {
         options.dataset.deleteMatches(
           undefined,
@@ -91,66 +104,114 @@ export async function readResource(
         );
       }
 
-      return new AbsentReadSuccess(resource, false) as
-        | AbsentReadSuccess<SolidLeaf>
-        | AbsentReadSuccess<SolidContainer>;
-    }
-    const httpErrorResult = HttpErrorResult.checkResponse(resource, response);
-    if (httpErrorResult)
-      return httpErrorResult as
-        | HttpErrorResultType<SolidLeaf>
-        | HttpErrorResultType<SolidContainer>;
-
-    // Add this resource to the container
-    if (options?.dataset) {
-      addResourceRdfToContainer(resource.uri, options.dataset);
-    }
-
-    const contentType = response.headers.get("content-type");
-    if (!contentType) {
-      return new NoncompliantPodError(
-        resource,
-        "Resource requests must return a content-type header.",
-      ) as
-        | NoncompliantPodError<SolidContainer>
-        | NoncompliantPodError<SolidLeaf>;
-    }
-
-    if (contentType.startsWith("text/turtle")) {
-      // Parse Turtle
-      const rawTurtle = await response.text();
-      if (options?.dataset) {
-        const result = await addRawTurtleToDataset(
-          rawTurtle,
-          options.dataset,
-          resource.uri,
-        );
-        if (result)
-          return new NoncompliantPodError(resource, result.message) as
-            | NoncompliantPodError<SolidLeaf>
-            | NoncompliantPodError<SolidContainer>;
-      }
-      if (resource.type === "SolidContainer") {
-        const result = checkHeadersForRootContainer(
-          resource,
-          parseLinkHeader(response.headers, response.url),
-        );
-        return new ContainerReadSuccess(
-          resource,
-          false,
-          result.isRootContainer,
-        );
-      }
-      return new DataReadSuccess(resource as SolidLeaf, false);
-    } else {
-      // Load Blob
-      const blob = await response.blob();
-      return new BinaryReadSuccess(
-        resource as SolidLeaf,
-        false,
-        blob,
-        contentType,
+      // @ts-expect-error TODO fix this access of protected property
+      const redirectedResource = resource.context.dataset.getResource(
+        response.url,
       );
+
+      if (redirectedResource.type === "InvalidIdentifierResource")
+        throw new Error("Unexpected invalid identifier");
+      const result = await processResponse(
+        redirectedResource,
+        response,
+        options,
+      );
+
+      if (result.isError) {
+        // this strange repetition narrows and splits the return types
+        if (resource.type === "SolidContainer")
+          return new RedirectedReadError(resource, result);
+        else return new RedirectedReadError(resource, result);
+      } else {
+        // this strange repetition narrows and splits the return types
+        if (resource.type === "SolidContainer")
+          return new RedirectedReadSuccess(resource, false, result);
+        else return new RedirectedReadSuccess(resource, false, result);
+      }
+    } else {
+      return await processResponse(resource, response, options);
+    }
+
+    async function processResponse<
+      ResourceType extends SolidLeaf | SolidContainer,
+    >(
+      resource: ResourceType,
+      response: Response,
+      options?: DatasetRequestOptions,
+    ) {
+      if (response.status === 404) {
+        // Clear existing data if present
+        if (options?.dataset) {
+          options.dataset.deleteMatches(
+            undefined,
+            undefined,
+            undefined,
+            namedNode(resource.uri),
+          );
+        }
+
+        return new AbsentReadSuccess(resource, false) as
+          | AbsentReadSuccess<SolidLeaf>
+          | AbsentReadSuccess<SolidContainer>;
+      }
+      const httpErrorResult = HttpErrorResult.checkResponse(resource, response);
+      if (httpErrorResult)
+        return httpErrorResult as
+          | HttpErrorResultType<SolidLeaf>
+          | HttpErrorResultType<SolidContainer>;
+
+      // Add this resource to the container
+      if (options?.dataset) {
+        addResourceRdfToContainer(resource.uri, options.dataset);
+      }
+
+      const contentType = response.headers.get("content-type");
+      if (!contentType) {
+        return new NoncompliantPodError(
+          resource,
+          "Resource requests must return a content-type header.",
+        ) as
+          | NoncompliantPodError<SolidContainer>
+          | NoncompliantPodError<SolidLeaf>;
+      }
+
+      if (contentType.startsWith("text/turtle")) {
+        // Parse Turtle
+        const rawTurtle = await response.text();
+        if (options?.dataset) {
+          const result = await addRawTurtleToDataset(
+            rawTurtle,
+            options.dataset,
+            resource.uri,
+          );
+
+          if (result)
+            return new NoncompliantPodError(resource, result.message) as
+              | NoncompliantPodError<SolidLeaf>
+              | NoncompliantPodError<SolidContainer>;
+        }
+        if (resource.type === "SolidContainer") {
+          const result = checkHeadersForRootContainer(
+            resource,
+            parseLinkHeader(response.headers, response.url),
+          );
+          return new ContainerReadSuccess(
+            resource,
+            false,
+            result.isRootContainer,
+          );
+        }
+        return new DataReadSuccess(resource as SolidLeaf, false);
+      } else {
+        // Load Blob
+        const blob = await response.blob();
+        return new BinaryReadSuccess(
+          resource as SolidLeaf,
+          false,
+          blob,
+          contentType,
+        );
+      }
     }
   } catch (err) {
     return UnexpectedResourceError.fromThrown(resource, err) as

@@ -47,8 +47,15 @@ import {
 import { getStorageFromWebId } from "../src/getStorageFromWebId";
 import type { ResourceInfo } from "@ldo/test-solid-server";
 import { createApp, setupServer } from "@ldo/test-solid-server";
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import assert from "node:assert/strict";
+import {
+  describe,
+  it,
+  assert,
+  expect,
+  vi,
+  beforeEach,
+  afterEach,
+} from "vitest";
 import { GetHeadersLinkError } from "../src/getHeaders";
 
 const ROOT_CONTAINER = "http://localhost:3001/";
@@ -143,6 +150,9 @@ const OTHER_RESOURCE_URI =
 
 const NONEXISTENT_CONTAINER_URI = `${ROOT_CONTAINER}nonexistent-container/`;
 const NONEXISTENT_CONTAINER_RESOURCE_URI = `${NONEXISTENT_CONTAINER_URI}nonexistent-resource.ttl`;
+
+const REDIRECT_SOURCE_CONTAINER_URI = "https://source.local/container_source/";
+const REDIRECT_TARGET_LEAF_URI = SAMPLE_DATA_URI;
 
 const resourceInfo: ResourceInfo = {
   slug: TEST_CONTAINER_SLUG,
@@ -360,7 +370,10 @@ describe("Integration", () => {
     });
 
     it("Returns an ServerError when an 500 error is returned", async () => {
-      s.fetchMock.mockResolvedValueOnce(new Response("Error", { status: 500 }));
+      s.fetchMock.mockImplementationOnce(
+        async (input) =>
+          new MockResponse("Error", { status: 500, url: input.toString() }),
+      );
       const resource = solidLdoDataset.getResource(SAMPLE2_DATA_URI);
       const result = await testRequestLoads(() => resource.read(), resource, {
         isLoading: true,
@@ -372,7 +385,10 @@ describe("Integration", () => {
     });
 
     it("Returns an Unauthorized error if a 403 error is returned", async () => {
-      s.fetchMock.mockResolvedValueOnce(new Response("Error", { status: 403 }));
+      s.fetchMock.mockImplementationOnce(
+        async (input) =>
+          new MockResponse("Error", { status: 403, url: input.toString() }),
+      );
       const resource = solidLdoDataset.getResource(SAMPLE2_DATA_URI);
       const result = await testRequestLoads(() => resource.read(), resource, {
         isLoading: true,
@@ -384,7 +400,10 @@ describe("Integration", () => {
     });
 
     it("Returns an UnauthenticatedError on an 401 error is returned", async () => {
-      s.fetchMock.mockResolvedValueOnce(new Response("Error", { status: 401 }));
+      s.fetchMock.mockImplementationOnce(
+        async (input) =>
+          new MockResponse("Error", { status: 401, url: input.toString() }),
+      );
       const resource = solidLdoDataset.getResource(SAMPLE2_DATA_URI);
       const result = await testRequestLoads(() => resource.read(), resource, {
         isLoading: true,
@@ -396,7 +415,10 @@ describe("Integration", () => {
     });
 
     it("Returns an UnexpectedHttpError on a strange number error is returned", async () => {
-      s.fetchMock.mockResolvedValueOnce(new Response("Error", { status: 399 }));
+      s.fetchMock.mockImplementationOnce(
+        async (input) =>
+          new MockResponse("Error", { status: 399, url: input.toString() }),
+      );
       const resource = solidLdoDataset.getResource(SAMPLE2_DATA_URI);
       const result = await testRequestLoads(() => resource.read(), resource, {
         isLoading: true,
@@ -408,8 +430,13 @@ describe("Integration", () => {
     });
 
     it("Returns a NoncompliantPod error when no content type is returned", async () => {
-      s.fetchMock.mockResolvedValueOnce(
-        new Response(undefined, { status: 200, headers: {} }),
+      s.fetchMock.mockImplementationOnce(
+        async (input) =>
+          new MockResponse(undefined, {
+            status: 200,
+            headers: {},
+            url: input.toString(),
+          }),
       );
       const resource = solidLdoDataset.getResource(SAMPLE2_DATA_URI);
       const result = await testRequestLoads(() => resource.read(), resource, {
@@ -421,16 +448,18 @@ describe("Integration", () => {
       if (!result.isError) return;
       expect(result.type).toBe("noncompliantPodError");
       expect(result.message).toMatch(
-        /\Response from .* is not compliant with the Solid Specification: Resource requests must return a content-type header\./,
+        /Response from .* is not compliant with the Solid Specification: Resource requests must return a content-type header\./,
       );
     });
 
     it("Returns a NoncompliantPod error if invalid turtle is provided", async () => {
-      s.fetchMock.mockResolvedValueOnce(
-        new Response("Error", {
-          status: 200,
-          headers: new Headers({ "content-type": "text/turtle" }),
-        }),
+      s.fetchMock.mockImplementationOnce(
+        async (input) =>
+          new MockResponse("Error", {
+            status: 200,
+            headers: new Headers({ "content-type": "text/turtle" }),
+            url: input.toString(),
+          }),
       );
       const resource = solidLdoDataset.getResource(SAMPLE2_DATA_URI);
       const result = await testRequestLoads(() => resource.read(), resource, {
@@ -447,11 +476,15 @@ describe("Integration", () => {
     });
 
     it("Parses Turtle even when the content type contains parameters", async () => {
-      s.fetchMock.mockResolvedValueOnce(
-        new Response(SPIDER_MAN_TTL, {
-          status: 200,
-          headers: new Headers({ "content-type": "text/turtle;charset=utf-8" }),
-        }),
+      s.fetchMock.mockImplementationOnce(
+        async (input) =>
+          new MockResponse(SPIDER_MAN_TTL, {
+            status: 200,
+            headers: new Headers({
+              "content-type": "text/turtle;charset=utf-8",
+            }),
+            url: input.toString(),
+          }),
       );
       const resource = solidLdoDataset.getResource(SAMPLE_DATA_URI);
       const result = await testRequestLoads(() => resource.read(), resource, {
@@ -479,11 +512,13 @@ describe("Integration", () => {
     });
 
     it("Does not return an error if there is no link header for a container request", async () => {
-      s.fetchMock.mockResolvedValueOnce(
-        new Response(TEST_CONTAINER_TTL, {
-          status: 200,
-          headers: new Headers({ "content-type": "text/turtle" }),
-        }),
+      s.fetchMock.mockImplementationOnce(
+        async (input) =>
+          new MockResponse(TEST_CONTAINER_TTL, {
+            status: 200,
+            headers: new Headers({ "content-type": "text/turtle" }),
+            url: input.toString(),
+          }),
       );
       const resource = solidLdoDataset.getResource(TEST_CONTAINER_URI);
       const result = await testRequestLoads(() => resource.read(), resource, {
@@ -528,6 +563,99 @@ describe("Integration", () => {
       expect(s.fetchMock).toHaveBeenCalledTimes(2);
       expect(result.type).toBe("dataReadSuccess");
       expect(result1.type).toBe("dataReadSuccess");
+    });
+
+    (
+      [
+        {
+          from: REDIRECT_SOURCE_CONTAINER_URI,
+          to: REDIRECT_TARGET_LEAF_URI,
+          body: SPIDER_MAN_TTL,
+        },
+        {
+          from: TEST_CONTAINER_URI.slice(0, -1) as SolidLeafUri,
+          to: TEST_CONTAINER_URI,
+          body: TEST_CONTAINER_TTL,
+        },
+        {
+          from: `${SAMPLE_DATA_URI}/`,
+          to: SAMPLE_DATA_URI,
+          body: SPIDER_MAN_TTL,
+        },
+      ] as const
+    ).forEach(({ from, to, body }, i) => {
+      it(`${
+        i + 1
+      }. [redirect and success] responds with RedirectedReadSuccess and link to the final resource`, async () => {
+        s.fetchMock.mockResolvedValueOnce(
+          new MockResponse(body, {
+            status: 200,
+            headers: { "content-type": "text/turtle" },
+            url: to,
+            redirected: true,
+          }),
+        );
+
+        const source = solidLdoDataset.getResource(from);
+        const result = await source.read();
+        assert(result.type === "redirectedReadSuccess");
+        expect(result.redirectResult.resource.uri).toEqual(to);
+        expect(result.resource.uri).toEqual(from);
+        expect(
+          solidLdoDataset.match(null, null, null, namedNode(from)).size,
+        ).toBe(0);
+        expect(
+          solidLdoDataset.match(null, null, null, namedNode(to)).size,
+        ).toBeGreaterThan(0);
+
+        const target = result.redirectResult.resource;
+
+        expect(s.fetchMock).toHaveBeenCalledTimes(1);
+
+        expect(source.redirectedTo).toEqual(target);
+        expect(source.isPresent()).toBe(undefined);
+        expect(source.isAbsent()).toBe(undefined);
+        expect(source.isFetched()).toBe(true);
+        expect(source.isUnfetched()).toBe(false);
+        expect(target.isPresent()).toBe(true);
+        expect(target.isFetched()).toBe(true);
+      });
+    });
+
+    it("[redirect and error] responds with RedirectedReadError and link to the final resource", async () => {
+      s.fetchMock.mockResolvedValueOnce(
+        new MockResponse(undefined, {
+          status: 401,
+          headers: { "content-type": "text/turtle" },
+          url: REDIRECT_TARGET_LEAF_URI,
+          redirected: true,
+        }),
+      );
+
+      const source = solidLdoDataset.getResource(REDIRECT_SOURCE_CONTAINER_URI);
+      const result = await source.read();
+      assert(result.type === "redirectedReadError");
+      expect(result.redirectResult.resource.uri).toEqual(
+        REDIRECT_TARGET_LEAF_URI,
+      );
+      expect(result.isError).toEqual(true);
+      expect(result.resource.uri).toEqual(REDIRECT_SOURCE_CONTAINER_URI);
+      expect(result.redirectResult.isError).toEqual(true);
+      const target = result.redirectResult.resource;
+      expect(s.fetchMock).toHaveBeenCalledTimes(1);
+      expect(source.redirectedTo).toEqual(target);
+      expect(source.isPresent()).toBe(undefined);
+      expect(source.isAbsent()).toBe(undefined);
+      expect(source.isFetched()).toBe(false);
+      expect(source.isUnfetched()).toBe(true);
+      expect(target.isPresent()).toBe(undefined);
+      expect(target.isFetched()).toBe(false);
+    });
+
+    it("hash should not trigger redirect result", async () => {
+      const resource = solidLdoDataset.getResource(WEB_ID);
+      const result = await resource.read();
+      expect(result.type).toBe("dataReadSuccess");
     });
   });
 
@@ -1180,9 +1308,7 @@ describe("Integration", () => {
           (init?.method === "get" || !init?.method) &&
           input === TEST_CONTAINER_URI
         ) {
-          return new Response(SAMPLE_DATA_URI, {
-            status: 500,
-          });
+          return new MockResponse(SAMPLE_DATA_URI, { status: 500, url: input });
         }
         return s.authFetch(input, init);
       });
@@ -2521,7 +2647,7 @@ describe("Integration", () => {
       const resource = solidLdoDataset.getResource(SAMPLE_DATA_URI);
       const headersResult = await resource.getHeaders();
       expect(headersResult.isError).toBe(false);
-      assert.equal(headersResult.isError, false);
+      assert(headersResult.isError === false);
       expect(headersResult.headers.get("access-control-allow-origin")).toEqual(
         "*",
       );
@@ -2531,7 +2657,7 @@ describe("Integration", () => {
       const resource = solidLdoDataset.getResource(TEST_CONTAINER_URI);
       const headersResult = await resource.getHeaders();
       expect(headersResult.isError).toBe(false);
-      assert.equal(headersResult.isError, false);
+      assert(headersResult.isError === false);
       expect(headersResult.headers.get("access-control-allow-origin")).toEqual(
         "*",
       );
@@ -2573,7 +2699,7 @@ describe("Integration", () => {
       const resource = solidLdoDataset.getResource(SAMPLE_DATA_URI);
       const headersResult = await resource.getHeaders();
       expect(headersResult.isError).toBe(false);
-      assert.equal(headersResult.isError, false);
+      assert(headersResult.isError === false);
       expect(headersResult.headers.link.rel("acl")[0].uri).toEqual(
         SAMPLE_DATA_URI + ".acl",
       );
@@ -2586,7 +2712,7 @@ describe("Integration", () => {
       const resource = solidLdoDataset.getResource(TEST_CONTAINER_URI);
       const headersResult = await resource.getHeaders();
       expect(headersResult.isError).toBe(false);
-      assert.equal(headersResult.isError, false);
+      assert(headersResult.isError === false);
       expect(headersResult.headers.getLinkRef("acl")?.uri).toEqual(
         TEST_CONTAINER_ACL_URI,
       );
@@ -2607,7 +2733,7 @@ describe("Integration", () => {
       const resource = solidLdoDataset.getResource(TEST_CONTAINER_URI);
       const headersResult = await resource.getHeaders();
       expect(headersResult.isError).toBe(false);
-      assert.equal(headersResult.isError, false);
+      assert(headersResult.isError === false);
       expect(headersResult.headers.getLinkRef("acl")?.uri).toEqual(
         TEST_CONTAINER_ACL_URI,
       );
@@ -2643,7 +2769,7 @@ describe("Integration", () => {
       const resource = solidLdoDataset.getResource(SAMPLE_DATA_URI);
       const headersResult = await resource.getHeaders();
       expect(headersResult.isError).toBe(false);
-      assert.equal(headersResult.isError, false); // narrow result type
+      assert(headersResult.isError === false); // narrow result type
       expect(headersResult.headers.link.refs).toHaveLength(0);
       expect(headersResult.headers.link.refs).toEqual([]);
       expect(headersResult.headers.link.rel("acl")).toEqual([]);
@@ -2661,8 +2787,7 @@ describe("Integration", () => {
 
       const resource = solidLdoDataset.getResource(SAMPLE_DATA_URI);
       const headersResult = await resource.getHeaders();
-      expect(headersResult.isError).toBe(false);
-      assert.equal(headersResult.isError, false); // narrow result type
+      assert(headersResult.isError === false); // narrow result type
       expect(headersResult.headers.link.rel("type")).toEqual([]);
       expect(headersResult.headers.getLinkRef("type")).toBeTypeOf("undefined");
     });
