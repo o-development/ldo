@@ -2,7 +2,7 @@ import type { TestData } from "./testData";
 
 /**
  * VALUE SET
- * 
+ *
  * verify the shape-scoping behavior when processing value sets
  */
 export const valueSetScope: TestData = {

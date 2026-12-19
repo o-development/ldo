@@ -2,7 +2,7 @@ import type { TestData } from "./testData";
 
 /**
  * VALUE SET
- * 
+ *
  * see https://shex.io/shex-primer/#value-sets
  */
 export const valueSet: TestData = {
