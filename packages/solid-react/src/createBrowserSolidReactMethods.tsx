@@ -9,15 +9,14 @@ import { redirectForSignUp } from "./redirectForSignUp";
 import { createUseResource } from "@ldo/react";
 import { SessionCore } from "@uvdsl/solid-oidc-client-browser/core";
 
-type SolidOidcBrowserSession = InstanceType<typeof SolidOidcSession>;
 type BrowserSolidLdoProviderProps = PropsWithChildren<{
   clientDetails?: ConstructorParameters<typeof SolidOidcSession>[0];
   sessionOptions?: ConstructorParameters<typeof SolidOidcSession>[1];
 }>;
 
-function bindSessionMethods(
-  session: SolidOidcBrowserSession,
-): SolidOidcBrowserSession {
+function bindSessionMethods<SessionType extends SessionCore>(
+  session: SessionType,
+): SessionType {
   session.login = session.login.bind(session);
   session.handleRedirectFromLogin =
     session.handleRedirectFromLogin.bind(session);
@@ -37,12 +36,9 @@ function bindSessionMethods(
 export function createBrowserSolidReactMethods(
   dataset: ConnectedLdoDataset<(SolidConnectedPlugin | ConnectedPlugin)[]>,
 ) {
-  let currentSession: SolidOidcBrowserSession | undefined;
-  const authFetch = ((input: string | URL | Request, init?: RequestInit) => {
-    return currentSession?.authFetch(input, init) ?? fetch(input, init);
-  }) as typeof fetch;
-
-  dataset.setContext("solid", { fetch: authFetch });
+  // initialize solid context with default fetch
+  // it will be replaced by auth session fetch by the BrowserSolidLdoProvider
+  dataset.setContext("solid", { fetch });
 
   const BrowserSolidLdoProvider: FunctionComponent<
     BrowserSolidLdoProviderProps
@@ -50,9 +46,11 @@ export function createBrowserSolidReactMethods(
     const [version, setVersion] = useState(0);
     const [ranInitialAuthCheck, setRanInitialAuthCheck] = useState(false);
     const [session] = useState(() => {
-      if (typeof SharedWorker === "undefined") return new SessionCore();
+      const SessionClass =
+        typeof SharedWorker === "undefined" ? SessionCore : SolidOidcSession;
+
       const solidSession = bindSessionMethods(
-        new SolidOidcSession(clientDetails, {
+        new SessionClass(clientDetails, {
           ...sessionOptions,
           onSessionStateChange: (event) => {
             sessionOptions?.onSessionStateChange?.(event);
@@ -66,13 +64,15 @@ export function createBrowserSolidReactMethods(
             sessionOptions?.onSessionExpiration?.(event);
             setVersion((currentVersion) => currentVersion + 1);
           },
-        }),
+        }) as SolidOidcSession,
       );
-      currentSession = solidSession;
+
       return solidSession;
     });
 
+    // make sure the session is initialized only once
     const initialized = useRef(false);
+
     useEffect(() => {
       if (initialized.current) return;
       initialized.current = true;
@@ -82,17 +82,12 @@ export function createBrowserSolidReactMethods(
         if (!session.isActive) {
           await session.restore().catch(() => undefined);
         }
+        dataset.setContext("solid", { fetch: session.authFetch });
         setRanInitialAuthCheck(true);
         setVersion((currentVersion) => currentVersion + 1);
       }
 
       initializeSession();
-
-      return () => {
-        if (currentSession === session) {
-          currentSession = undefined;
-        }
-      };
     }, [session]);
 
     const solidAuth = useMemo(

@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- **solid-react:** Fix issue [#188](https://github.com/o-development/ldo/issues/188): Unauthenticated LDO requests in React StrictMode. ([#189](https://github.com/o-development/ldo/pull/189))
+
 ## [1.0.0-alpha.54] - 2026-12-12
 
 ### Added
