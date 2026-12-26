@@ -51,12 +51,14 @@ export function createUseResource<Plugins extends ConnectedPlugin[]>(
     uri?: UriType,
     options?: UseResourceOptions<Name>,
   ): GetResourceReturnType<Plugin, UriType> | undefined {
-    const subscriptionIdRef = useRef<string | undefined>();
+    const subscriptionIdRef = useRef<string | undefined>(undefined);
 
     // Get the resource
     const resource = useMemo(() => {
       if (uri) {
-        const resource = dataset.getResource(uri);
+        // cast GetResourceReturnType<Plugin, UriType> to Resource because
+        // TypeScript seems to lose property types on unresolved conditional types
+        const resource = dataset.getResource(uri) as Resource;
         // Run read operations if necessary
         if (!options?.suppressInitialRead) {
           if (options?.reloadOnMount) {
@@ -73,7 +75,7 @@ export function createUseResource<Plugins extends ConnectedPlugin[]>(
       useState(resource);
     const pastResource = useRef<
       { resource?: Resource; callback: () => void } | undefined
-    >();
+    >(undefined);
 
     useEffect(() => {
       if (options?.subscribe) {

@@ -19,6 +19,7 @@
     "prepublishOnly": "npm run build",
     "lint:check": "eslint src/** --no-error-on-unmatched-pattern",
     "lint": "npm run lint:check -- --fix",
+    "type-check": "tsc --noEmit",
     "docs": "typedoc --plugin typedoc-plugin-markdown",
     "remove-dist": "rimraf dist/"
   },
@@ -37,7 +38,7 @@
     "@types/n3": "^1.10.4",
     "@types/readable-stream": "^2.3.13",
     "@types/shexj": "2.1.4",
-    "typedoc": "^0.25.4",
+    "typedoc": "^0.28.20",
     "typedoc-plugin-markdown": "^3.17.1"
   },
   "dependencies": {

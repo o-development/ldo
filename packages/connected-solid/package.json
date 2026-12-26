@@ -19,6 +19,7 @@
     "build:ldo": "ldo build --input src/_shapes --output src/_ldo",
     "lint:check": "eslint src/** --no-error-on-unmatched-pattern",
     "lint": "npm run lint:check -- --fix",
+    "type-check": "tsc --noEmit",
     "docs": "typedoc --plugin typedoc-plugin-markdown",
     "remove-dist": "rimraf dist/"
   },
@@ -40,7 +41,7 @@
     "cross-env": "^7.0.3",
     "ts-node": "^10.9.1",
     "typed-emitter": "^2.1.0",
-    "typedoc": "^0.25.4",
+    "typedoc": "^0.28.20",
     "typedoc-plugin-markdown": "^3.17.1"
   },
   "dependencies": {

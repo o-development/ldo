@@ -11,7 +11,7 @@ import type { Quad } from "@rdfjs/types";
 /**
  * @internal
  */
-interface ExploreLinksOptions<Plugins extends ConnectedPlugin[]> {
+export interface ExploreLinksOptions<Plugins extends ConnectedPlugin[]> {
   onResourceEncountered?: (
     resource: Plugins[number]["types"]["resource"],
   ) => Promise<void>;
@@ -96,7 +96,7 @@ export async function exploreLinksRecursive<
     if (options?.onResourceEncountered)
       await options.onResourceEncountered(resourceToFetch);
   }
-  // Recurse through the other elemenets
+  // Recurse through the other elements
   await Promise.all(
     Object.entries(queryInput).map(async ([queryKey, queryValue]) => {
       if (
@@ -106,7 +106,7 @@ export async function exploreLinksRecursive<
       ) {
         if (ldObject[queryKey] instanceof BasicLdSet) {
           await Promise.all(
-            ldObject[queryKey].map(async (item) => {
+            ldObject[queryKey].map(async (item: BasicLdSet) => {
               await exploreLinksRecursive(
                 dataset,
                 item,

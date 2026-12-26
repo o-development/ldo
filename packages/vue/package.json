@@ -17,7 +17,8 @@
     "test": "vitest run --coverage",
     "prepublishOnly": "npm run build",
     "lint:check": "eslint src/** --no-error-on-unmatched-pattern",
-    "lint": "npm run lint:check -- --fix"
+    "lint": "npm run lint:check -- --fix",
+    "type-check": "tsc --noEmit"
   },
   "keywords": [
     "ldo",
