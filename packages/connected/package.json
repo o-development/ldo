@@ -39,7 +39,7 @@
     "jest-rdf": "^1.8.0",
     "rimraf": "^6.0.1",
     "ts-node": "^10.9.1",
-    "typedoc": "^0.25.4",
+    "typedoc": "^0.28.20",
     "typedoc-plugin-markdown": "^3.17.1"
   },
   "dependencies": {

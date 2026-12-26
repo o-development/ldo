@@ -14,7 +14,10 @@
     "forceConsistentCasingInFileNames": true,
     "noImplicitAny": true,
     "skipLibCheck": true,
-    "jsx": "react-jsx"
+    "jsx": "react-jsx",
+    "paths": {
+      "@ldo/*": ["./packages/*/src"]
+    }
   },
   "exclude": [
     "node_modules",

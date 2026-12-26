@@ -1,9 +1,4 @@
 {
   "extends": "../../tsconfig.base.json",
-  "include": ["./src", "./test"],
-  "compilerOptions": {
-    "paths": {
-      "@ldo/connected": ["../connected/src"]
-    }
-  }
+  "include": ["./src", "./test"]
 }
