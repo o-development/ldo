@@ -47,8 +47,15 @@ import {
 import { getStorageFromWebId } from "../src/getStorageFromWebId";
 import type { ResourceInfo } from "@ldo/test-solid-server";
 import { createApp, setupServer } from "@ldo/test-solid-server";
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import assert from "node:assert/strict";
+import {
+  describe,
+  it,
+  expect,
+  vi,
+  beforeEach,
+  afterEach,
+  assert,
+} from "vitest";
 import { GetHeadersLinkError } from "../src/getHeaders";
 
 const ROOT_CONTAINER = "http://localhost:3001/";
@@ -1969,9 +1976,7 @@ describe("Integration", () => {
         const container = solidLdoDataset.getResource(OTHER_CONTAINER_URI);
 
         const containerWacResult = await container.getWac({ ignoreCache });
-        expect(containerWacResult.isError).toBe(false);
-        // node:assert narrows types
-        assert.ok(!containerWacResult.isError);
+        assert(containerWacResult.isError === false); // check and narrow the result
 
         expect(containerWacResult.wacRule.agent[WEB_ID]).toEqual({
           read: true,
@@ -2522,7 +2527,7 @@ describe("Integration", () => {
       const resource = solidLdoDataset.getResource(SAMPLE_DATA_URI);
       const headersResult = await resource.getHeaders();
       expect(headersResult.isError).toBe(false);
-      assert.equal(headersResult.isError, false);
+      assert(headersResult.isError === false); // check and narrow
       expect(headersResult.headers.get("access-control-allow-origin")).toEqual(
         "*",
       );
@@ -2531,8 +2536,7 @@ describe("Integration", () => {
     it("returns a success result with HTTP headers of a Solid container", async () => {
       const resource = solidLdoDataset.getResource(TEST_CONTAINER_URI);
       const headersResult = await resource.getHeaders();
-      expect(headersResult.isError).toBe(false);
-      assert.equal(headersResult.isError, false);
+      assert(headersResult.isError === false); // check and narrow
       expect(headersResult.headers.get("access-control-allow-origin")).toEqual(
         "*",
       );
@@ -2573,8 +2577,7 @@ describe("Integration", () => {
     it("returns a success result with link headers of a Solid leaf", async () => {
       const resource = solidLdoDataset.getResource(SAMPLE_DATA_URI);
       const headersResult = await resource.getHeaders();
-      expect(headersResult.isError).toBe(false);
-      assert.equal(headersResult.isError, false);
+      assert(headersResult.isError === false);
       expect(headersResult.headers.link.rel("acl")[0].uri).toEqual(
         SAMPLE_DATA_URI + ".acl",
       );
@@ -2586,8 +2589,7 @@ describe("Integration", () => {
     it("returns a success result with link headers of a Solid container", async () => {
       const resource = solidLdoDataset.getResource(TEST_CONTAINER_URI);
       const headersResult = await resource.getHeaders();
-      expect(headersResult.isError).toBe(false);
-      assert.equal(headersResult.isError, false);
+      assert(headersResult.isError === false);
       expect(headersResult.headers.getLinkRef("acl")?.uri).toEqual(
         TEST_CONTAINER_ACL_URI,
       );
@@ -2607,8 +2609,7 @@ describe("Integration", () => {
       );
       const resource = solidLdoDataset.getResource(TEST_CONTAINER_URI);
       const headersResult = await resource.getHeaders();
-      expect(headersResult.isError).toBe(false);
-      assert.equal(headersResult.isError, false);
+      assert(headersResult.isError === false); // test and narrow
       expect(headersResult.headers.getLinkRef("acl")?.uri).toEqual(
         TEST_CONTAINER_ACL_URI,
       );
@@ -2623,8 +2624,7 @@ describe("Integration", () => {
       );
       const resource = solidLdoDataset.getResource(SAMPLE_DATA_URI);
       const headersResult = await resource.getHeaders();
-      expect(headersResult.isError).toBe(true);
-      assert.equal(headersResult.isError, true); // narrow result type
+      assert(headersResult.isError === true); // narrow result type
       expect(headersResult.type).toEqual("noncompliantPodError");
       expect(headersResult).toBeInstanceOf(NoncompliantPodError);
       expect(headersResult).toBeInstanceOf(GetHeadersLinkError);
@@ -2643,8 +2643,7 @@ describe("Integration", () => {
       );
       const resource = solidLdoDataset.getResource(SAMPLE_DATA_URI);
       const headersResult = await resource.getHeaders();
-      expect(headersResult.isError).toBe(false);
-      assert.equal(headersResult.isError, false); // narrow result type
+      assert(headersResult.isError === false); // narrow result type
       expect(headersResult.headers.link.refs).toHaveLength(0);
       expect(headersResult.headers.link.refs).toEqual([]);
       expect(headersResult.headers.link.rel("acl")).toEqual([]);
@@ -2662,8 +2661,7 @@ describe("Integration", () => {
 
       const resource = solidLdoDataset.getResource(SAMPLE_DATA_URI);
       const headersResult = await resource.getHeaders();
-      expect(headersResult.isError).toBe(false);
-      assert.equal(headersResult.isError, false); // narrow result type
+      assert(headersResult.isError === false); // check and narrow result type
       expect(headersResult.headers.link.rel("type")).toEqual([]);
       expect(headersResult.headers.getLinkRef("type")).toBeTypeOf("undefined");
     });

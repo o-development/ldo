@@ -1,4 +1,4 @@
-import { describe, it, beforeEach, expect, vi } from "vitest";
+import { describe, it, beforeEach, expect, assert, vi } from "vitest";
 import {
   createLdoVueMethods,
   createUseMatchObject,
@@ -13,7 +13,6 @@ import {
   type SolidLeafUri,
 } from "@ldo/connected-solid";
 import { RerenderCount, waitForResource, withSetup } from "./test-utils";
-import assert from "node:assert";
 import { setupServer } from "@ldo/test-solid-server";
 import { nextTick, type Ref, ref } from "vue";
 import { FoafProfileShapeType } from "./_ldo/foafProfile.shapeTypes";
