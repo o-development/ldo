@@ -4,7 +4,7 @@
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export class MultiMap<Key1, Key2, Value> {
-  private map: Map<Key1, Map<Key2, Value>> = new Map();
+  private map = new Map<Key1, Map<Key2, Value>>();
 
   private internalSize: number = 0;
 

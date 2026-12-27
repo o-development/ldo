@@ -19,6 +19,7 @@
     "build:ldo": "ldo build --input src/shapes --output src/ldo",
     "lint:check": "eslint src/** --no-error-on-unmatched-pattern",
     "lint": "npm run lint:check -- --fix",
+    "type-check": "tsc --noEmit",
     "remove-dist": "rimraf dist/"
   },
   "repository": {
@@ -31,14 +32,25 @@
     "url": "https://github.com/o-development/ldo/issues"
   },
   "homepage": "https://github.com/o-development/ldo/tree/main/packages/solid-react#readme",
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0",
+    "@types/react": "^18.0.0 || ^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@types/react": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "@rdfjs/types": "^1.0.1",
     "@testing-library/jest-dom": "^6.7.0",
     "@testing-library/react": "^14.3.1",
     "@testing-library/user-event": "^14.6.1",
+    "@types/react": "^18.3.32",
     "es-get-iterator": "^1.1.3",
     "jsdom": "^26.1.0",
     "object-is": "^1.1.5",
+    "react": "^18.3.1",
     "vitest": "^3.2.4"
   },
   "dependencies": {

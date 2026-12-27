@@ -1,4 +1,4 @@
-import { namedNode } from "@ldo/rdf-utils";
+import { namedNode, blankNode } from "@ldo/rdf-utils";
 import jsonldDatasetProxy, {
   BasicLdSet,
   _getUnderlyingNode,
@@ -71,6 +71,38 @@ describe("BasicLdSet", () => {
       const obj2 = { "@id": "testIdObj" };
       set.add(obj2);
       expect(set.size).toBe(1);
+    });
+
+    test("should add RDF named nodes correctly", () => {
+      const node1 = namedNode("test1");
+      const set = new BasicLdSet();
+      set.add(node1);
+      expect(set.has(node1)).toBe(true);
+      expect(set.size).toBe(1);
+      // a different node instance with the same value should not increase the size.
+      const node2 = namedNode("test1");
+      set.add(node2);
+      expect(set.size).toBe(1);
+      // a different named node altogether should increase the size
+      const node3 = namedNode("test2");
+      set.add(node3);
+      expect(set.size).toBe(2);
+    });
+
+    test("should add RDF blank nodes correctly", () => {
+      const node1 = blankNode("test1");
+      const set = new BasicLdSet();
+      set.add(node1);
+      expect(set.has(node1)).toBe(true);
+      expect(set.size).toBe(1);
+      // adding the same blank node second time should not increase the size.
+      const node2 = blankNode("test1");
+      set.add(node2);
+      expect(set.size).toBe(1);
+      // a different blank node should increase the size
+      const node3 = blankNode("test2");
+      set.add(node3);
+      expect(set.size).toBe(2);
     });
 
     test('should treat objects with no "@id" as unique even if same reference', () => {

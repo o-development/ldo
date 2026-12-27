@@ -34,7 +34,7 @@ export function createUseLinkQuery<Plugins extends ConnectedPlugin[]>(
   ): ExpandDeep<LQReturn<Type, QueryInput>> | undefined {
     const linkQueryRef = useRef<
       ResourceLinkQuery<Type, QueryInput, Plugins> | undefined
-    >();
+    >(undefined);
 
     const [isLoading, setIsLoading] = useState(true);
 

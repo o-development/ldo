@@ -20,6 +20,7 @@
     "prepublishOnly": "npm run build",
     "lint:check": "eslint src/** --no-error-on-unmatched-pattern",
     "lint": "npm run lint:check -- --fix",
+    "type-check": "tsc --noEmit",
     "remove-dist": "rimraf dist/"
   },
   "repository": {

@@ -26,7 +26,7 @@ export default defineConfig({
   },
   test: {
     globals: true,
-    setupFiles: ["../../vitest.jest-compat.ts"],
+    setupFiles: [],
     environment: "jsdom",
     exclude: ["example/**", "dist/**", "node_modules/**"],
     coverage: {

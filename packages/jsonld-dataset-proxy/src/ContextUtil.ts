@@ -30,8 +30,10 @@ export class ContextUtil {
       if (
         typeof contextValue === "object" &&
         contextValue !== null &&
-        !!contextValue["@id"] &&
-        (contextValue as ExpandedTermDefinition)["@context"]
+        "@id" in contextValue &&
+        contextValue["@id"] &&
+        "@context" in contextValue &&
+        contextValue["@context"]
       ) {
         this.typeNameToIriToKeyMap[contextKey] = this.createIriToKeyMap(
           contextValue["@context"],
@@ -43,14 +45,15 @@ export class ContextUtil {
   private createIriToKeyMap(
     context: ContextDefinition,
   ): Record<string, string> {
-    const iriToKeyMap = {};
+    const iriToKeyMap: Record<string, string> = {};
     Object.entries(context).forEach(([contextKey, contextValue]) => {
       if (typeof contextValue === "string") {
         iriToKeyMap[this.keyIdToIri(contextValue)] = contextKey;
       } else if (
         typeof contextValue === "object" &&
         contextValue !== null &&
-        !!contextValue["@id"]
+        "@id" in contextValue &&
+        typeof contextValue["@id"] === "string"
       ) {
         const iri = this.keyIdToIri(contextValue["@id"]);
         iriToKeyMap[iri] = contextKey;
@@ -71,10 +74,11 @@ export class ContextUtil {
       const typeName = this.iriToKey((typeNameNode as NamedNode).value, []);
       if (
         typeof this.context[typeName] === "object" &&
-        this.context[typeName]?.["@context"] &&
-        this.context[typeName]?.["@context"][key]
+        this.context[typeName] &&
+        "@context" in this.context[typeName] &&
+        this.context[typeName]["@context"]?.[key]
       ) {
-        return this.context[typeName]?.["@context"];
+        return this.context[typeName]["@context"];
       }
     }
     return this.context;

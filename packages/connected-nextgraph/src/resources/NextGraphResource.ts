@@ -195,7 +195,7 @@ export class NextGraphResource
   private async notificationToQuads(
     notificationString: string,
   ): Promise<Dataset<Quad>> {
-    const rawTriples = JSON.parse(notificationString);
+    const rawTriples = JSON.parse(notificationString) as Array<unknown>;
     const triples = (
       await Promise.all<LdoDataset>(
         rawTriples.map(async (rawTriple) =>

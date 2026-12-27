@@ -3,6 +3,7 @@ import { _getUnderlyingNode } from "../../types";
 import type { RawValue } from "../../util/RawObject";
 import type { LdSet } from "./LdSet";
 import { blankNode } from "@ldo/rdf-utils";
+import { isBlankNode, isNamedNode } from "../../util/isNode.js";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export class BasicLdSet<T extends NonNullable<RawValue> = NonNullable<RawValue>>
@@ -21,7 +22,9 @@ export class BasicLdSet<T extends NonNullable<RawValue> = NonNullable<RawValue>>
 
   private hashFn(value: T): string {
     if (typeof value !== "object") return value.toString();
-    if (value[_getUnderlyingNode]) {
+    if (isNamedNode(value) || isBlankNode(value)) {
+      return value.value;
+    } else if (value[_getUnderlyingNode]) {
       return (value[_getUnderlyingNode] as NamedNode | BlankNode).value;
     } else if (!value["@id"]) {
       return blankNode().value;

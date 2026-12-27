@@ -1,3 +1,4 @@
+import type { ConnectedLdoDataset, ConnectedContext } from "../src/index";
 import {
   AggregateError,
   ErrorResult,
@@ -5,10 +6,18 @@ import {
   UnexpectedResourceError,
 } from "../src/results/error/ErrorResult";
 import { InvalidUriError } from "../src/results/error/InvalidUriError";
+import type { MockConnectedPlugin } from "./mocks/MockConnectedPlugin";
 import { MockResource } from "./mocks/MockResource";
 import { describe, it, expect } from "vitest";
 
-const mockResource = new MockResource("https://example.com/");
+const mockConnectedContext: ConnectedContext<MockConnectedPlugin[]> = {
+  dataset: {} as ConnectedLdoDataset<MockConnectedPlugin[]>,
+  mock: {},
+};
+const mockResource = new MockResource(
+  "https://example.com/",
+  mockConnectedContext,
+);
 
 describe("ErrorResult", () => {
   describe("fromThrown", () => {
