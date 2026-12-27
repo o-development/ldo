@@ -39,7 +39,7 @@
     "@types/readable-stream": "^2.3.13",
     "@types/shexj": "2.1.4",
     "typedoc": "^0.28.20",
-    "typedoc-plugin-markdown": "^3.17.1"
+    "typedoc-plugin-markdown": "^4.14.1"
   },
   "dependencies": {
     "@ldo/dataset": "^1.0.0-alpha.53",

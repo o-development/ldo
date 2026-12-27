@@ -31,15 +31,18 @@ export class InstanceGraph<Types extends TraverserTypes<any>> {
       instance != null;
 
     if (isCacheable) {
-      potentialNode = this.objectMap.get(instance, typeName) as InstanceNodeFor<
-        Types,
-        TypeName
-      >;
+      potentialNode = this.objectMap.get(instance, typeName) as
+        | InstanceNodeFor<Types, TypeName>
+        | undefined;
     }
     if (potentialNode) return potentialNode;
     const newNode = createInstanceNodeFor(instance, typeName, this);
     if (isCacheable) {
-      this.objectMap.set(instance, typeName, newNode);
+      this.objectMap.set(
+        instance,
+        typeName,
+        newNode as unknown as InstanceNodeFor<Types, keyof Types>,
+      );
     }
     newNode._recursivelyBuildChildren();
     return newNode;

@@ -19,11 +19,5 @@
       "@ldo/*": ["./packages/*/src"]
     }
   },
-  "exclude": [
-    "node_modules",
-    "**/dist",
-    "**/coverage",
-    "**/*.test.ts",
-    "**/*.spec.ts"
-  ]
+  "exclude": ["node_modules", "**/dist", "**/coverage"]
 }

@@ -106,7 +106,7 @@ export async function exploreLinksRecursive<
       ) {
         if (ldObject[queryKey] instanceof BasicLdSet) {
           await Promise.all(
-            ldObject[queryKey].map(async (item: BasicLdSet) => {
+            ldObject[queryKey].map(async (item: LdoBase) => {
               await exploreLinksRecursive(
                 dataset,
                 item,

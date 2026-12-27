@@ -1,19 +1,15 @@
 import type { Annotation, valueSetValue } from "shexj";
 import type { ExpandedTermDefinition } from "jsonld";
-import type { LdoJsonldContext } from "@ldo/jsonld-dataset-proxy";
+import type {
+  LdoJsonldContext,
+  LdoJsonldContextExpandedTermDefinition,
+} from "@ldo/jsonld-dataset-proxy";
 import { hashValueSetValue } from "./util/hashValueSetValue";
-
-/**
- * The properties defined here are intended to be in the final JsonLd context
- */
-export type LdoTermDefinition = ExpandedTermDefinition & {
-  "@isCollection"?: boolean;
-};
 
 /**
  * The properties defined here are NOT intended to be in the final JsonLd context
  */
-export type ExtendedTermDefinition = LdoTermDefinition & {
+export type ExtendedTermDefinition = LdoJsonldContextExpandedTermDefinition & {
   "@associatedValues"?: Set<string>;
 };
 
