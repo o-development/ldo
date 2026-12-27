@@ -1,9 +1,7 @@
 import type { ConnectedPlugin } from "../types/ConnectedPlugin";
 import type { SubjectNode } from "@ldo/rdf-utils";
 import type { LQInput } from "../types/ILinkQuery";
-// import { BasicLdSet } from "@ldo/jsonld-dataset-proxy";
 import type { IConnectedLdoDataset } from "../types/IConnectedLdoDataset";
-// import { createTrackingProxyBuilder } from "../trackingProxy/createTrackingProxy";
 import type { nodeEventListener } from "@ldo/subscribable-dataset";
 import type { Quad } from "@rdfjs/types";
 import type { TermWrapper, ITermWrapperConstructor } from "@rdfjs/wrapper";

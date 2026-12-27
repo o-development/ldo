@@ -13,4 +13,4 @@ export * from "./methods/change/useChangeMatchObject";
 export * from "./methods/change/useChangeMatchSubject";
 export * from "./methods/change/useChangeSubject";
 
-export * from "./util/useTrackingProxy";
+export * from "./util/useTrackingDataset";

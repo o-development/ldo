@@ -7,7 +7,7 @@ import { type LdSet, write, type LdoBase, type ShapeType } from "@ldo/ldo";
 import { computed, type Ref, toValue, type MaybeRefOrGetter } from "vue";
 import { createUseChangeDataset } from "./useChangeDataset";
 import type { QuadMatch } from "@ldo/rdf-utils";
-import { createProxyInteractOptions } from "@ldo/jsonld-dataset-proxy";
+// import { createProxyInteractOptions } from "@ldo/jsonld-dataset-proxy";
 import {
   createUseMatchObject,
   type UseMatchObjectOptions,

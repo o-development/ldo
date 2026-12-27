@@ -1,17 +1,18 @@
 import type { LdoBuilder } from "@ldo/ldo";
-import type { LdoBase, LdoDataset, ShapeType } from "@ldo/ldo";
-import { createTrackingProxyBuilder } from "@ldo/connected";
+import type { LdoDataset } from "@ldo/ldo";
 import { writable, type Readable } from "svelte/store";
 import type { nodeEventListener } from "@ldo/subscribable-dataset";
 import { onDestroy } from "svelte";
+import type { TermWrapper, ITermWrapperConstructor } from "@rdfjs/wrapper";
+import { createTrackingDataset } from "@ldo/connected";
 
 /**
  * @internal
  *
  * A hook for tracking proxies
  */
-export function useTrackingProxy<Type extends LdoBase, ReturnType>(
-  shapeType: ShapeType<Type>,
+export function useTrackingDataset<Type extends TermWrapper, ReturnType>(
+  termWrapperClass: ITermWrapperConstructor<Type>,
   createLdo: (builder: LdoBuilder<Type>) => ReturnType,
   dataset: LdoDataset,
 ): Readable<ReturnType> {
@@ -22,7 +23,9 @@ export function useTrackingProxy<Type extends LdoBase, ReturnType>(
 
   const forceUpdate: nodeEventListener = () => {
     dataset.removeListenerFromAllEvents(forceUpdate);
-    const builder = createTrackingProxyBuilder(dataset, shapeType, forceUpdate);
+    const builder = createTrackingDataset(dataset, forceUpdate).usingType(
+      termWrapperClass,
+    );
     const linkedDataObject = createLdo(builder);
     forceUpdateInfo.ldo = linkedDataObject;
     if (forceUpdateInfo.set && forceUpdateInfo.ldo)

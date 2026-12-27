@@ -4,7 +4,7 @@ import type { LdoBuilder } from "@ldo/ldo";
 import type { LdoBase } from "@ldo/ldo";
 import { useCallback } from "react";
 
-import { useTrackingProxy } from "../util/useTrackingProxy";
+import { useTrackingDataset } from "../util/useTrackingDataset";
 import type {
   ConnectedLdoDataset,
   ConnectedPlugin,
@@ -58,7 +58,7 @@ export function createUseSubject<Plugins extends ConnectedPlugin[]>(
       [subject],
     );
 
-    return useTrackingProxy(
+    return useTrackingDataset(
       shapeType,
       fromSubject,
       options?.dataset ?? dataset,

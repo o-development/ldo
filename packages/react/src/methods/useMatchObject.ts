@@ -2,7 +2,7 @@ import type { LdoBase, LdSet, ShapeType } from "@ldo/ldo";
 import type { QuadMatch } from "@ldo/rdf-utils";
 import type { LdoBuilder } from "@ldo/ldo";
 import { useCallback } from "react";
-import { useTrackingProxy } from "../util/useTrackingProxy";
+import { useTrackingDataset } from "../util/useTrackingDataset";
 import type {
   ConnectedLdoDataset,
   ConnectedPlugin,
@@ -39,7 +39,7 @@ export function createUseMatchObject<Plugins extends ConnectedPlugin[]>(
       [subject, predicate, graph],
     );
 
-    return useTrackingProxy(
+    return useTrackingDataset(
       shapeType,
       matchObject,
       options?.dataset ?? dataset,

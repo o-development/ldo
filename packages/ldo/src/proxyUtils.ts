@@ -1,10 +1,10 @@
 import type { Quad } from "@rdfjs/types";
 import type { SetProxy, SubjectProxy } from "@ldo/jsonld-dataset-proxy";
-import {
-  getProxyFromObject,
-  _getUnderlyingDataset,
-  _proxyContext,
-} from "@ldo/jsonld-dataset-proxy";
+// import {
+//   getProxyFromObject,
+//   _getUnderlyingDataset,
+//   _proxyContext,
+// } from "@ldo/jsonld-dataset-proxy";
 import type { ITransactionDataset } from "@ldo/subscribable-dataset";
 import type { LdoBase } from "./util";
 import { isTransactionalDataset } from "./util";

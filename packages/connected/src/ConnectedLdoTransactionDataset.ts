@@ -23,7 +23,6 @@ import type {
 } from "./results/success/SuccessResult";
 import { ConnectedLdoBuilder } from "./ConnectedLdoBuilder";
 import type { TermWrapper, ITermWrapperConstructor } from "@rdfjs/wrapper";
-// import jsonldDatasetProxy from "@ldo/jsonld-dataset-proxy";
 
 /**
  * A ConnectedLdoTransactionDataset has all the functionality of a

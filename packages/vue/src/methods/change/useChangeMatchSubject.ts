@@ -3,15 +3,16 @@ import type {
   ConnectedPlugin,
   ConnectedLdoTransactionDataset,
 } from "@ldo/connected";
-import { type LdSet, write, type LdoBase, type ShapeType } from "@ldo/ldo";
+import { write, type LdoBase } from "@ldo/ldo";
 import { computed, type Ref, toValue, type MaybeRefOrGetter } from "vue";
 import { createUseChangeDataset } from "./useChangeDataset";
 import type { QuadMatch } from "@ldo/rdf-utils";
-import { createProxyInteractOptions } from "@ldo/jsonld-dataset-proxy";
+// import { createProxyInteractOptions } from "@ldo/jsonld-dataset-proxy";
 import {
   createUseMatchSubject,
   type UseMatchSubjectOptions,
 } from "../useMatchSubject";
+import type { TermWrapper, ITermWrapperConstructor } from "@rdfjs/wrapper";
 
 export interface UseChangeMatchSubjectComposable<
   Plugins extends ConnectedPlugin[],
@@ -55,8 +56,8 @@ export function createUseChangeMatchSubject<Plugins extends ConnectedPlugin[]>(
   /**
    * Returns a reactive list of matched subjects that can be modified and committed
    */
-  return function useChangeMatchSubject<Type extends LdoBase>(
-    shapeType: MaybeRefOrGetter<ShapeType<Type>>,
+  return function useChangeMatchSubject<Type extends TermWrapper>(
+    termWrapperClass: MaybeRefOrGetter<ITermWrapperConstructor<Type>>,
     predicate?: MaybeRefOrGetter<QuadMatch[1] | string | undefined>,
     object?: MaybeRefOrGetter<QuadMatch[2] | string | undefined>,
     graph?: MaybeRefOrGetter<QuadMatch[3] | string | undefined>,
@@ -76,7 +77,7 @@ export function createUseChangeMatchSubject<Plugins extends ConnectedPlugin[]>(
     }));
 
     const ldObject = useMatchSubject(
-      shapeType,
+      termWrapperClass,
       predicate,
       object,
       graph,
@@ -84,7 +85,10 @@ export function createUseChangeMatchSubject<Plugins extends ConnectedPlugin[]>(
     );
 
     const setData = <
-      OtherType extends LdoBase | LdSet<LdoBase> | undefined = undefined,
+      OtherType extends
+        | TermWrapper
+        | LdSet<TermWrapper>
+        | undefined = undefined,
     >(
       writeResource: Plugins[number]["types"]["resource"],
       changer: (
@@ -100,7 +104,7 @@ export function createUseChangeMatchSubject<Plugins extends ConnectedPlugin[]>(
               )[0],
             )[0]
           : dataset
-              .usingType(toValue(shapeType))
+              .usingType(toValue(termWrapperClass))
               .write(writeResource.uri)
               .matchSubject(
                 toValue(predicate),

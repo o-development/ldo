@@ -9,7 +9,7 @@ import type { TermWrapper, ITermWrapperConstructor } from "@rdfjs/wrapper";
  *
  * A hook for tracking proxies
  */
-export function useTrackingProxy<Type extends TermWrapper, ReturnType>(
+export function useTrackingDataset<Type extends TermWrapper, ReturnType>(
   termWrapperClass: ITermWrapperConstructor<Type>,
   createLdo: (builder: LdoBuilder<Type>) => ReturnType,
   dataset: LdoDataset,

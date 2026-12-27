@@ -6,10 +6,11 @@ import type {
   LQReturn,
   ResourceLinkQuery,
 } from "@ldo/connected";
-import type { LdoBase, LdoBuilder, ShapeType } from "@ldo/ldo";
+import type { LdoBuilder } from "@ldo/ldo";
 import type { SubjectNode } from "@ldo/rdf-utils";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useTrackingProxy } from "../util/useTrackingProxy";
+import { useTrackingDataset } from "../util/useTrackingDataset";
+import type { TermWrapper, ITermWrapperConstructor } from "@rdfjs/wrapper";
 
 /**
  * @internal
@@ -24,10 +25,10 @@ export function createUseLinkQuery<Plugins extends ConnectedPlugin[]>(
    * the data is updated.
    */
   return function useQueryLink<
-    Type extends LdoBase,
+    Type extends TermWrapper,
     QueryInput extends LQInput<Type>,
   >(
-    shapeType: ShapeType<Type>,
+    termWrapperClass: ITermWrapperConstructor<Type>,
     startingResource: string,
     startingSubject: SubjectNode | string,
     linkQuery: QueryInput,
@@ -45,7 +46,7 @@ export function createUseLinkQuery<Plugins extends ConnectedPlugin[]>(
       const resource = dataset.getResource(startingResource);
       setIsLoading(true);
       linkQueryRef.current = dataset
-        .usingType(shapeType)
+        .usingType(termWrapperClass)
         .startLinkQuery(resource, startingSubject, linkQuery);
 
       linkQueryRef.current.subscribe().then(() => setIsLoading(false));
@@ -53,7 +54,7 @@ export function createUseLinkQuery<Plugins extends ConnectedPlugin[]>(
       return () => {
         linkQueryRef.current?.unsubscribeAll();
       };
-    }, [shapeType, startingResource, startingSubject, linkQuery]);
+    }, [termWrapperClass, startingResource, startingSubject, linkQuery]);
 
     const fromSubject = useCallback(
       (builder: LdoBuilder<Type>) => {
@@ -63,7 +64,11 @@ export function createUseLinkQuery<Plugins extends ConnectedPlugin[]>(
       [startingSubject],
     );
 
-    const linkedDataObject = useTrackingProxy(shapeType, fromSubject, dataset);
+    const linkedDataObject = useTrackingDataset(
+      termWrapperClass,
+      fromSubject,
+      dataset,
+    );
 
     return isLoading
       ? undefined
