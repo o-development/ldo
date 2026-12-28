@@ -1,8 +1,13 @@
-import React from "react";
+import React, { StrictMode, useEffect, useState } from "react";
 import type { FunctionComponent } from "react";
 import { render, screen, cleanup } from "@testing-library/react";
 import { SolidAuthContext } from "../src/SolidAuthContext";
-import { dataset, useResource } from "../src/index";
+import {
+  BrowserSolidLdoProvider,
+  dataset,
+  useResource,
+  useSolidAuth,
+} from "../src/index";
 import { SessionCore } from "@uvdsl/solid-oidc-client-browser/core";
 import type { ResourceInfo } from "@ldo/test-solid-server";
 import { setupServer } from "@ldo/test-solid-server";
@@ -238,5 +243,50 @@ describe("Authenticated requests", () => {
     await screen.findByText("Loading");
     const status = await screen.findByRole("status");
     expect(status.innerHTML).toBe("unauthenticatedError");
+  });
+
+  /**
+   * Test that the authenticated session's authFetch is correctly integrated
+   * into the dataset in React.StrictMode. React.StrictMode initializes the
+   * session twice, and we want to use the first one for our requests.
+   * https://github.com/o-development/ldo/issues/188
+   */
+  it("uses the active session's authFetch in React.StrictMode", async () => {
+    let activeSession: SessionCore;
+
+    const UseResourceTest: FunctionComponent = () => {
+      const { session, ranInitialAuthCheck } = useSolidAuth();
+      const [spyReady, setSpyReady] = useState(false);
+
+      // spy on the active session's authFetch
+      useEffect(() => {
+        activeSession = session;
+        vi.spyOn(session, "authFetch");
+        setSpyReady(true);
+      }, [session]);
+
+      // fetch resource after the setup is ready
+      const resource = useResource(
+        ranInitialAuthCheck && spyReady ? TEST_CONTAINER : undefined,
+      );
+
+      if (resource?.isUnfetched()) return <p>Loading</p>;
+      else return <p role="status">{resource?.status.type}</p>;
+    };
+
+    render(
+      <StrictMode>
+        <BrowserSolidLdoProvider>
+          <UseResourceTest />
+        </BrowserSolidLdoProvider>
+      </StrictMode>,
+    );
+
+    await vi.waitFor(() => {
+      expect(screen.getByRole("status").innerHTML).toBe("containerReadSuccess");
+    });
+
+    // Proves useResource routed through Session A (React's session), not Session B
+    expect(activeSession!.authFetch).toHaveBeenCalledTimes(1);
   });
 });
