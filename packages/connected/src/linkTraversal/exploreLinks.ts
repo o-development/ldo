@@ -1,6 +1,6 @@
 import type { ConnectedPlugin } from "../types/ConnectedPlugin";
 import type { SubjectNode } from "@ldo/rdf-utils";
-import type { LQInput } from "../types/ILinkQuery";
+import type { DataKeys, LQInput } from "../types/ILinkQuery";
 import type { IConnectedLdoDataset } from "../types/IConnectedLdoDataset";
 import type { nodeEventListener } from "@ldo/subscribable-dataset";
 import type { Quad } from "@rdfjs/types";
@@ -73,61 +73,63 @@ export async function exploreLinksRecursive<
   encounteredDuringThisExploration: Set<string>,
   options?: ExploreLinksOptions<Plugins>,
 ): Promise<void> {
-  const shouldFetch = shouldFetchResource(
-    dataset,
-    termWrapper,
-    queryInput,
-    encounteredDuringThisExploration,
-  );
+  if (termWrapper.termType === "NamedNode") {
+    const shouldFetch = shouldFetchResource(
+      dataset,
+      termWrapper,
+      queryInput,
+      encounteredDuringThisExploration,
+    );
 
-  const resourceToFetch = dataset.getResource(termWrapper.value);
-  if (shouldFetch) {
-    const readResult = options?.shouldRefreshResources
-      ? await resourceToFetch.read()
-      : await resourceToFetch.readIfUnfetched();
-    // If there was an error with the read, the traversal is done.
-    if (readResult.isError) {
-      return;
+    const resourceToFetch = dataset.getResource(termWrapper.value);
+    if (shouldFetch) {
+      const readResult = options?.shouldRefreshResources
+        ? await resourceToFetch.read()
+        : await resourceToFetch.readIfUnfetched();
+      // If there was an error with the read, the traversal is done.
+      if (readResult.isError) {
+        return;
+      }
+    }
+
+    if (!encounteredDuringThisExploration.has(resourceToFetch.uri)) {
+      encounteredDuringThisExploration.add(resourceToFetch.uri);
+      if (options?.onResourceEncountered)
+        await options.onResourceEncountered(resourceToFetch);
     }
   }
 
-  if (!encounteredDuringThisExploration.has(resourceToFetch.uri)) {
-    encounteredDuringThisExploration.add(resourceToFetch.uri);
-    if (options?.onResourceEncountered)
-      await options.onResourceEncountered(resourceToFetch);
-  }
   // Recurse through the other elements
   await Promise.all(
-    Object.entries(queryInput).map(async ([queryKey, queryValue]) => {
+    Object.keys(queryInput).map(async (queryKey) => {
       const queryKeyTyped = queryKey as keyof LQInput<Type>;
+      const queryValueTyped = queryInput[queryKeyTyped];
 
       if (
-        queryValue != undefined &&
-        queryValue !== true &&
-        termWrapper[queryKeyTyped] != undefined
-      ) {
-        if (isSetLike(termWrapper[queryKeyTyped])) {
-          await Promise.all(
-            Array.from(termWrapper[queryKeyTyped]).map(async (item) => {
-              await exploreLinksRecursive(
-                dataset,
-                item as TermWrapper,
-                queryValue,
-                encounteredDuringThisExploration,
-                options,
-              );
-            }),
-          );
-        } else {
+        queryValueTyped === true ||
+        queryValueTyped === undefined ||
+        termWrapper[queryKeyTyped] === undefined
+      )
+        return;
+
+      const termWrapperValues = isSetLike<Type[DataKeys<Type>]>(
+        termWrapper[queryKeyTyped],
+      )
+        ? Array.from(termWrapper[queryKeyTyped])
+        : [termWrapper[queryKeyTyped]];
+
+      await Promise.all(
+        termWrapperValues.map(async (item) => {
           await exploreLinksRecursive(
             dataset,
-            termWrapper[queryKeyTyped], // TODO fix type
-            queryValue,
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            item as any,
+            queryValueTyped,
             encounteredDuringThisExploration,
             options,
           );
-        }
-      }
+        }),
+      );
     }),
   );
 }
@@ -144,6 +146,7 @@ export function shouldFetchResource<
   queryInput: LQInput<Type>,
   encounteredDuringThisExploration: Set<string>,
 ): boolean {
+  if (termWrapper.termType !== "NamedNode") return false;
   const linkedResourceUri: string | undefined = termWrapper.value;
 
   // If it's a blank node, no need to fetch

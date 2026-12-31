@@ -141,7 +141,12 @@ describe("LdoBuilder", () => {
     for (const w of objects) {
       w.name = "From object match";
       expect([
-        ...store.match(w, namePred, literal("From object match"), g3),
+        ...store.match(
+          namedNode(w.value),
+          namePred,
+          literal("From object match"),
+          g3,
+        ),
       ]).toHaveLength(1);
     }
   });

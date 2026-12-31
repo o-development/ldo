@@ -8,22 +8,29 @@
 // import type { SolidProfileShape } from "../../test/_ldo/solidProfile.typings";
 import type { TermWrapper } from "@rdfjs/wrapper";
 
+export type DataKeys<Type extends TermWrapper> = Exclude<
+  keyof Type,
+  keyof TermWrapper
+>;
+
 /**
  * Link Query Input
  */
 export type LQInput<Type> = LQInputObject<Type>;
 
 export type LQInputObject<Type> = Partial<{
-  [key in Exclude<keyof Type, "@context">]: LQInputFlattenSet<Type[key]>;
+  [key in Exclude<keyof Type, keyof TermWrapper>]: LQInputFlattenSet<Type[key]>;
 }>;
 
-export type LQInputSubSet<Type> = Type extends object
+export type LQInputSubSet<Type> = Type extends TermWrapper
   ? LQInputObject<Type>
   : true;
 
 export type LQInputFlattenSet<Type> = Type extends Set<infer SetSubType>
   ? LQInputSubSet<SetSubType>
   : LQInputSubSet<Type>;
+
+// TODO test the return types properly
 
 /**
  * Link Query Return
@@ -36,7 +43,7 @@ export type LQReturn<Type, Input extends LQInput<Type>> = LQReturnObject<
 export type LQReturnObject<Type, Input extends LQInputObject<Type>> = {
   [key in Exclude<
     keyof Required<Type>,
-    "@context"
+    keyof TermWrapper
   > as undefined extends Input[key]
     ? never
     : key]: Input[key] extends LQInputFlattenSet<Type[key]>
@@ -44,7 +51,7 @@ export type LQReturnObject<Type, Input extends LQInputObject<Type>> = {
       ? LQReturnExpandSet<Type[key], Input[key]> | undefined
       : LQReturnExpandSet<Type[key], Input[key]>
     : never;
-};
+} & TermWrapper;
 
 export type LQReturnSubSet<Type, Input> = Input extends LQInputSubSet<Type>
   ? Input extends LQInputObject<Type>
@@ -59,13 +66,15 @@ export type LQReturnExpandSet<
   Input extends LQInputFlattenSet<Type>,
 > = NonNullable<Type> extends Set<infer SetSubType>
   ? Set<LQReturnSubSet<SetSubType, Input>>
-  : LQReturnSubSet<Type, Input>;
+  : LQReturnSubSet<NonNullable<Type>, Input>;
 
 /**
  * Helper Functions
  */
 export type ExpandDeep<T> = T extends Set<infer U>
   ? Set<ExpandDeep<U>> // recursively expand sets
+  : T extends Date | URL | ((...args: never[]) => unknown)
+  ? T
   : T extends object
   ? { [K in keyof T]: ExpandDeep<T[K]> } // recursively expand objects
   : T; // base case (primitive types)

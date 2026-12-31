@@ -15,7 +15,10 @@ import type { GraphWriteDataset } from "./GraphWriteDataset.js";
  */
 export abstract class LdoTermWrapper extends TermWrapper {
   constructor(term: string | Term, dataset: DatasetCore, factory: DataFactory) {
-    super(term, dataset, factory);
+    // typescript doesn't distribute unions across overloads
+    // so we narrow the union with if-else statement
+    if (typeof term === "string") super(term, dataset, factory);
+    else super(term, dataset, factory);
   }
 
   /**

@@ -19,21 +19,16 @@ import {
 } from "./LinkTraversalData";
 // import { Person } from "./_ldo/solidProfile.shapeTypes";
 import { wait } from "./util/wait";
-import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import { Person } from "./Person";
-import { dataFactory } from "@ldo/ldo";
 import { namedNode } from "@ldo/rdf-utils";
 
 describe("Link Traversal", () => {
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
   let solidLdoDataset: ConnectedLdoDataset<SolidConnectedPlugin[]>;
 
   const s = setupServer(3005, linkTraversalData);
 
   beforeEach(async () => {
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-    // @ts-ignore
     solidLdoDataset = createConnectedLdoDataset([solidConnectedPlugin]);
     solidLdoDataset.setContext("solid", { fetch: s.fetchMock });
   });
