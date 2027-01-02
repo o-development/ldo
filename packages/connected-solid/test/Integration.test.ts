@@ -57,6 +57,8 @@ import {
   assert,
 } from "vitest";
 import { GetHeadersLinkError } from "../src/getHeaders";
+import { Post } from "./_ldo/index.js";
+import { TransactionDataset } from "@ldo/subscribable-dataset";
 
 const ROOT_CONTAINER = "http://localhost:3001/";
 const WEB_ID = "http://localhost:3001/example/profile/card#me";
@@ -1726,14 +1728,25 @@ describe("Integration", () => {
   describe("methods", () => {
     it("creates a data object for a specific subject", async () => {
       const resource = solidLdoDataset.getResource(SAMPLE_DATA_URI);
-      const post = solidLdoDataset.createData(
-        PostShShapeType,
-        "https://example.com/subject",
-        resource,
-      );
-      post.type = { "@id": "CreativeWork" };
-      expect(post.type["@id"]).toBe("CreativeWork");
-      const result = await commitData(post);
+
+      const transactionDataset = solidLdoDataset.startTransaction();
+      const post = transactionDataset
+        .usingType(Post)
+        .write(SAMPLE_DATA_URI)
+        .fromSubject("https://example.com/subject");
+      // TODO implement this so it works properly
+      // const post = solidLdoDataset.createData(
+      //   Post,
+      //   "https://example.com/subject",
+      //   resource,
+      // );
+      post.type = "CreativeWork";
+      expect(post.type).toBe("CreativeWork");
+
+      const result = await transactionDataset.commitToRemote();
+
+      // TODO implement this method
+      // const result = await commitData(post);
       expect(result.type).toBe("aggregateSuccess");
       expect(
         solidLdoDataset.has(

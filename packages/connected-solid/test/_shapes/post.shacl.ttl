@@ -1,0 +1,68 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix schema: <http://schema.org/> .
+
+@prefix ex: <https://example.com/> .
+
+ex:Post
+    a sh:NodeShape ;
+    sh:codeIdentifier "Post" ;
+    #sh:description "A post to a social media platform, including blog posts, tweets, Facebook posts, etc." ;
+    
+    sh:property [
+        sh:path rdf:type ;
+        sh:name "type" ;
+        sh:codeIdentifier "type" ;
+        sh:or (
+            [ sh:in ( schema:SocialMediaPosting schema:CreativeWork schema:Thing ) ] ;
+            [ sh:nodeKind sh:IRI ]
+        ) ;
+        sh:hasValue schema:SocialMediaPosting ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+    
+    #sh:targetClass
+    #    schema:SocialMediaPosting ,
+    #    schema:CreativeWork ,
+    #    schema:Thing ;
+
+    sh:property [
+        sh:path schema:articleBody ;
+        sh:name "articleBody" ;
+        sh:codeIdentifier "articleBody" ;
+        sh:description "The actual body of the article." ;
+        sh:datatype xsd:string ;
+        sh:maxCount 1 ;
+    ] ;
+
+    sh:property [
+        sh:path schema:uploadDate ;
+        sh:name "uploadDate" ;
+        sh:codeIdentifier "uploadDate" ;
+        sh:description "Date when this media object was uploaded to this site." ;
+        sh:datatype xsd:date ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+
+    sh:property [
+        sh:path schema:image;
+        sh:name "image" ;
+        sh:codeIdentifier "image" ;
+        sh:description "A media object that encodes this CreativeWork. This property is a synonym for encoding." ;
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+    ] ;
+
+
+    sh:property [
+        sh:path schema:publisher;
+        sh:name "publisher" ;
+        sh:codeIdentifier "publisher" ;
+        sh:description "The publisher of the creative work." ;
+        sh:nodeKind sh:IRI ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] .
