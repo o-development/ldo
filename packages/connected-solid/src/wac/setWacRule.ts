@@ -1,8 +1,6 @@
 import { createLdoDataset } from "@ldo/ldo";
 import type { AccessModeList, WacRule } from "./WacRule";
 import { SetWacRuleSuccess } from "./results/SetWacRuleSuccess";
-import type { Authorization } from "../_ldo/wac.typings";
-import { AuthorizationShapeType } from "../_ldo/wac.shapeTypes";
 import { v4 } from "uuid";
 import { guaranteeFetch } from "../util/guaranteeFetch";
 import type { SolidLeafUri } from "../types";
@@ -15,6 +13,7 @@ import {
 import type { UnexpectedResourceError } from "@ldo/connected";
 import type { BasicRequestOptions } from "../requester/requests/requestOptions";
 import { isSolidContainerUri } from "../util/isSolidUri";
+import { Authorization } from "../_ldo/index.js";
 
 export type SetWacRuleError<ResourceType extends SolidContainer | SolidLeaf> =
   | HttpErrorResultType<ResourceType>
@@ -74,27 +73,27 @@ export async function setWacRuleForAclUri(
     if (accessModeListHash === "") return;
     if (!ruleMap[accessModeListHash]) {
       const authorization = dataset
-        .usingType(AuthorizationShapeType)
+        .usingType(Authorization)
         .fromSubject(`${aclUri}#${v4()}`);
-      authorization.type = { "@id": "Authorization" };
-      if (accessModeList.read) authorization.mode?.add({ "@id": "Read" });
-      if (accessModeList.write) authorization.mode?.add({ "@id": "Write" });
-      if (accessModeList.append) authorization.mode?.add({ "@id": "Append" });
-      if (accessModeList.control) authorization.mode?.add({ "@id": "Control" });
-      authorization.accessTo = { "@id": resource.uri };
+      authorization.type = "Authorization";
+      if (accessModeList.read) authorization.mode?.add("Read");
+      if (accessModeList.write) authorization.mode?.add("Write");
+      if (accessModeList.append) authorization.mode?.add("Append");
+      if (accessModeList.control) authorization.mode?.add("Control");
+      authorization.accessTo = resource.uri;
       if (isSolidContainerUri(resource.uri)) {
-        authorization.default = { "@id": resource.uri };
+        authorization.default = resource.uri;
       }
       ruleMap[accessModeListHash] = authorization;
     }
     const authorization = ruleMap[accessModeListHash];
     // Add agents to the rule
     if (type === "public") {
-      authorization.agentClass?.add({ "@id": "Agent" });
+      authorization.agentClass.add("Agent");
     } else if (type === "authenticated") {
-      authorization.agentClass?.add({ "@id": "AuthenticatedAgent" });
+      authorization.agentClass.add("AuthenticatedAgent");
     } else if (type === "agent" && agentId) {
-      authorization.agent?.add({ "@id": agentId });
+      authorization.agent?.add(agentId);
     }
   }
 

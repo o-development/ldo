@@ -3,9 +3,15 @@
 // If I ever want to implement a global query interface, this is a good place
 // to start.
 
-import type { LdoBase, LdSet } from "@ldo/ldo";
+// import type { LdoBase } from "@ldo/ldo";
 // import { SolidProfileShapeShapeType } from "../../test/_ldo/solidProfile.shapeTypes";
 // import type { SolidProfileShape } from "../../test/_ldo/solidProfile.typings";
+import type { TermWrapper } from "@rdfjs/wrapper";
+
+export type DataKeys<Type extends TermWrapper> = Exclude<
+  keyof Type,
+  keyof TermWrapper
+>;
 
 /**
  * Link Query Input
@@ -13,16 +19,18 @@ import type { LdoBase, LdSet } from "@ldo/ldo";
 export type LQInput<Type> = LQInputObject<Type>;
 
 export type LQInputObject<Type> = Partial<{
-  [key in Exclude<keyof Type, "@context">]: LQInputFlattenSet<Type[key]>;
+  [key in Exclude<keyof Type, keyof TermWrapper>]: LQInputFlattenSet<Type[key]>;
 }>;
 
-export type LQInputSubSet<Type> = Type extends object
+export type LQInputSubSet<Type> = Type extends TermWrapper
   ? LQInputObject<Type>
   : true;
 
-export type LQInputFlattenSet<Type> = Type extends LdSet<infer SetSubType>
+export type LQInputFlattenSet<Type> = Type extends Set<infer SetSubType>
   ? LQInputSubSet<SetSubType>
   : LQInputSubSet<Type>;
+
+// TODO test the return types properly
 
 /**
  * Link Query Return
@@ -35,7 +43,7 @@ export type LQReturn<Type, Input extends LQInput<Type>> = LQReturnObject<
 export type LQReturnObject<Type, Input extends LQInputObject<Type>> = {
   [key in Exclude<
     keyof Required<Type>,
-    "@context"
+    keyof TermWrapper
   > as undefined extends Input[key]
     ? never
     : key]: Input[key] extends LQInputFlattenSet<Type[key]>
@@ -43,7 +51,7 @@ export type LQReturnObject<Type, Input extends LQInputObject<Type>> = {
       ? LQReturnExpandSet<Type[key], Input[key]> | undefined
       : LQReturnExpandSet<Type[key], Input[key]>
     : never;
-};
+} & TermWrapper;
 
 export type LQReturnSubSet<Type, Input> = Input extends LQInputSubSet<Type>
   ? Input extends LQInputObject<Type>
@@ -56,15 +64,17 @@ export type LQReturnSubSet<Type, Input> = Input extends LQInputSubSet<Type>
 export type LQReturnExpandSet<
   Type,
   Input extends LQInputFlattenSet<Type>,
-> = NonNullable<Type> extends LdSet<infer SetSubType>
-  ? LdSet<LQReturnSubSet<SetSubType, Input>>
-  : LQReturnSubSet<Type, Input>;
+> = NonNullable<Type> extends Set<infer SetSubType>
+  ? Set<LQReturnSubSet<SetSubType, Input>>
+  : LQReturnSubSet<NonNullable<Type>, Input>;
 
 /**
  * Helper Functions
  */
-export type ExpandDeep<T> = T extends LdSet<infer U>
-  ? LdSet<ExpandDeep<U>> // recursively expand sets
+export type ExpandDeep<T> = T extends Set<infer U>
+  ? Set<ExpandDeep<U>> // recursively expand sets
+  : T extends Date | URL | ((...args: never[]) => unknown)
+  ? T
   : T extends object
   ? { [K in keyof T]: ExpandDeep<T[K]> } // recursively expand objects
   : T; // base case (primitive types)
@@ -76,7 +86,10 @@ export interface LinkQueryRunOptions {
   reload?: boolean;
 }
 
-export interface ILinkQuery<Type extends LdoBase, Input extends LQInput<Type>> {
+export interface ILinkQuery<
+  Type extends TermWrapper,
+  Input extends LQInput<Type>,
+> {
   run(
     options?: LinkQueryRunOptions,
   ): Promise<ExpandDeep<LQReturn<Type, Input>>>;

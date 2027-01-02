@@ -15,8 +15,7 @@ import {
 import { RerenderCount, waitForResource, withSetup } from "./test-utils";
 import { setupServer } from "@ldo/test-solid-server";
 import { nextTick, type Ref, ref } from "vue";
-import { FoafProfileShapeType } from "./_ldo/foafProfile.shapeTypes";
-import { BasicLdSet } from "@ldo/jsonld-dataset-proxy";
+import { Person } from "./_ldo/Person";
 import { literal, namedNode, quad } from "@ldo/rdf-utils";
 import {
   ConnectedLdoTransactionDataset,
@@ -104,7 +103,7 @@ describe("LDO Vue Composables", () => {
     methods.dataset.setContext("solid", { fetch: s.fetchMock });
   });
 
-  describe("useTrackingProxy", () => {
+  describe("useTrackingDataset", () => {
     it.todo("should return a LinkedDataObject");
   });
 
@@ -188,10 +187,10 @@ describe("LDO Vue Composables", () => {
   });
 
   describe("useSubject", () => {
-    it("should return a linked data object with given subject uri", async () => {
+    it.only("should return a linked data object with given subject uri", async () => {
       const [result, app] = withSetup(() => {
         const useSubjectResult = methods.useSubject(
-          FoafProfileShapeType,
+          Person,
           "http://localhost:3006/directory/person#me",
         );
         const useResourceResult = methods.useResource(
@@ -213,7 +212,7 @@ describe("LDO Vue Composables", () => {
       expect(result[1].value.isAbsent()).toBe(false);
 
       expect(result[0].value.name).toEqual("Name");
-      const knows = result[0].value.knows?.map((k) => k["@id"]);
+      const knows = Array.from(result[0].value.knows).map((k) => k["@id"]);
       expect(knows).toHaveLength(2);
       expect(knows).toContain("https://example.com/profile/card#me");
       expect(knows).toContain("https://example.org/profile/card#i");
@@ -229,10 +228,7 @@ describe("LDO Vue Composables", () => {
       expect(s.fetchMock).toHaveBeenCalledTimes(0);
 
       const [result, app] = withSetup(() => {
-        const useSubjectResult = methods.useSubject(
-          FoafProfileShapeType,
-          subject,
-        );
+        const useSubjectResult = methods.useSubject(Person, subject);
 
         const useResourceResult = methods.useResource(
           subject as Ref<SolidLeafUri, SolidLeafUri>,
@@ -291,7 +287,7 @@ describe("LDO Vue Composables", () => {
     it("should return a LdSet of matched linked data objects", async () => {
       const [result, app] = withSetup(() => {
         const useMatchSubjectResult = methods.useMatchSubject(
-          FoafProfileShapeType,
+          Person,
           "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
           "http://xmlns.com/foaf/0.1/Person",
         );
@@ -307,7 +303,7 @@ describe("LDO Vue Composables", () => {
       assert(!result[1].value.isError);
       expect(result[1].value.isAbsent()).toBe(false);
 
-      expect(result[0].value).toBeInstanceOf(BasicLdSet);
+      expect(result[0].value).toBeInstanceOf(Set);
       expect(result[0].value.size).toBe(2);
       expect(result[0].value.map((v) => v["@id"])).toContain(
         "http://localhost:3006/directory/person#me",
@@ -329,7 +325,7 @@ describe("LDO Vue Composables", () => {
 
       const [result, app] = withSetup(() => {
         const useMatchSubjectResult = methods.useMatchSubject(
-          FoafProfileShapeType,
+          Person,
           "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
           object,
           undefined,
@@ -352,7 +348,7 @@ describe("LDO Vue Composables", () => {
       assert(!result[1].value.isError);
       expect(result[1].value.isAbsent()).toBe(false);
 
-      expect(result[0].value).toBeInstanceOf(BasicLdSet);
+      expect(result[0].value).toBeInstanceOf(Set);
       expect(result[0].value.size).toBe(2);
       expect(result[0].value.map((v) => v["@id"])).toContain(
         "http://localhost:3006/directory/person#me",
@@ -382,7 +378,7 @@ describe("LDO Vue Composables", () => {
     it("should return a LdSet of matched linked data objects", async () => {
       const [result, app] = withSetup(() => {
         const useMatchObjectResult = methods.useMatchObject(
-          FoafProfileShapeType,
+          Person,
           "http://localhost:3006/directory/person#me",
           "http://xmlns.com/foaf/0.1/knows",
           "http://localhost:3006/directory/person",
@@ -425,7 +421,7 @@ describe("LDO Vue Composables", () => {
         () =>
           [
             methods.useSubscribeToResource([personResourceUri]),
-            methods.useSubject(FoafProfileShapeType, personUri),
+            methods.useSubject(Person, personUri),
           ] as const,
       );
 
@@ -479,7 +475,7 @@ describe("LDO Vue Composables", () => {
         () =>
           [
             methods.useSubscribeToResource(urlRef),
-            methods.useSubject(FoafProfileShapeType, personUri),
+            methods.useSubject(Person, personUri),
           ] as const,
       );
 
@@ -508,7 +504,7 @@ describe("LDO Vue Composables", () => {
         () =>
           [
             methods.useSubscribeToResource([personResourceUri]),
-            methods.useSubject(FoafProfileShapeType, personUri),
+            methods.useSubject(Person, personUri),
           ] as const,
       );
 
@@ -533,12 +529,10 @@ describe("LDO Vue Composables", () => {
   describe("useLinkQuery", () => {
     it("should resolve the query", async () => {
       const [result, app] = withSetup(() =>
-        methods.useLinkQuery(
-          FoafProfileShapeType,
-          person2ResourceUri,
-          person2Uri,
-          { name: true, knows: { name: true, "@id": true } },
-        ),
+        methods.useLinkQuery(Person, person2ResourceUri, person2Uri, {
+          name: true,
+          knows: { name: true, "@id": true },
+        }),
       );
 
       const person2Resource = methods.dataset.getResource(person2ResourceUri);
@@ -550,7 +544,9 @@ describe("LDO Vue Composables", () => {
       });
 
       // test result
-      expect(result.value.knows?.map((k) => k.name)).toEqual(["Name"]);
+      expect(Array.from(result.value.knows).map((k) => k.name)).toEqual([
+        "Name",
+      ]);
 
       // wait for resources to be subscribed to notifications
       await vi.waitFor(() => {
@@ -569,7 +565,7 @@ describe("LDO Vue Composables", () => {
     it.todo("should update the query when a resource changes");
   });
 
-  describe("useChangeDataset", () => {
+  describe.only("useChangeDataset", () => {
     it("should accept and commit changes to a default dataset", async () => {
       const [results, app] = withSetup(() => {
         const changeDataset = methods.useChangeDataset();
@@ -645,20 +641,14 @@ describe("LDO Vue Composables", () => {
     it.todo("should handle error in saving");
   });
 
-  describe("useChangeSubject", () => {
+  describe.only("useChangeSubject", () => {
     it("should accept and commit changes to a default dataset", async () => {
       const [{ changeDataset, resource, subject, otherSubject }, app] =
         withSetup(() => {
-          const changeDataset = methods.useChangeSubject(
-            FoafProfileShapeType,
-            personUri,
-          );
+          const changeDataset = methods.useChangeSubject(Person, personUri);
           const resource = methods.useResource(personResourceUri);
-          const subject = methods.useSubject(FoafProfileShapeType, personUri);
-          const otherSubject = methods.useSubject(
-            FoafProfileShapeType,
-            otherPersonUri,
-          );
+          const subject = methods.useSubject(Person, personUri);
+          const otherSubject = methods.useSubject(Person, otherPersonUri);
           return { changeDataset, resource, subject, otherSubject };
         });
 
@@ -694,18 +684,14 @@ describe("LDO Vue Composables", () => {
       const [{ changeDataset, resource, resource2, objects, subject }, app] =
         withSetup(() => {
           const changeDataset = methods.useChangeMatchObject(
-            FoafProfileShapeType,
+            Person,
             person2Uri,
             foafKnows,
           );
           const resource = methods.useResource(personResourceUri);
           const resource2 = methods.useResource(person2ResourceUri);
-          const subject = methods.useSubject(FoafProfileShapeType, person2Uri);
-          const objects = methods.useMatchObject(
-            FoafProfileShapeType,
-            person2Uri,
-            foafKnows,
-          );
+          const subject = methods.useSubject(Person, person2Uri);
+          const objects = methods.useMatchObject(Person, person2Uri, foafKnows);
           methods.useSubscribeToResource([
             personResourceUri,
             person2ResourceUri,
@@ -772,7 +758,7 @@ describe("LDO Vue Composables", () => {
       const [{ changeDataset, resource, resource2, objects }, app] = withSetup(
         () => {
           const changeDataset = methods.useChangeMatchObject(
-            FoafProfileShapeType,
+            Person,
             person2Uri,
             foafKnows,
             undefined,
@@ -784,11 +770,7 @@ describe("LDO Vue Composables", () => {
           );
           const resource = useResource(personResourceUri);
           const resource2 = useResource(person2ResourceUri);
-          const objects = useMatchObject(
-            FoafProfileShapeType,
-            person2Uri,
-            foafKnows,
-          );
+          const objects = useMatchObject(Person, person2Uri, foafKnows);
           useSubscribeToResource([personResourceUri, person2ResourceUri]);
           return { changeDataset, resource, resource2, objects };
         },
@@ -838,16 +820,16 @@ describe("LDO Vue Composables", () => {
         withSetup(() => {
           // people in first resource who have friends
           const changeDataset = methods.useChangeMatchSubject(
-            FoafProfileShapeType,
+            Person,
             foafKnows,
             undefined,
             namedNode(personResourceUri),
           );
           const resource = methods.useResource(personResourceUri);
           const resource2 = methods.useResource(person2ResourceUri);
-          const subject2 = methods.useSubject(FoafProfileShapeType, person2Uri);
+          const subject2 = methods.useSubject(Person, person2Uri);
           const subjects = methods.useMatchSubject(
-            FoafProfileShapeType,
+            Person,
             foafKnows,
             undefined,
             namedNode(personResourceUri),

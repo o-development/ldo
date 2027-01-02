@@ -5,11 +5,12 @@ import {
   type LQInput,
   type LQReturn,
 } from "@ldo/connected";
-import { type LdoBase, type LdoBuilder, type ShapeType } from "@ldo/ldo";
+import { type LdoBuilder } from "@ldo/ldo";
 import type { SubjectNode } from "@ldo/rdf-utils";
 import { type Readable } from "svelte/store";
-import { useTrackingProxy } from "../util/useTrackingProxy";
+import { useTrackingDataset } from "../util/useTrackingDataset";
 import { onDestroy } from "svelte";
+import type { TermWrapper, ITermWrapperConstructor } from "@rdfjs/wrapper";
 
 /**
  * @internal
@@ -24,10 +25,10 @@ export function createUseLinkQuery<Plugins extends ConnectedPlugin[]>(
    * the data is updated.
    */
   return function useQueryLink<
-    Type extends LdoBase,
+    Type extends TermWrapper,
     QueryInput extends LQInput<Type>,
   >(
-    shapeType: ShapeType<Type>,
+    termWrapperClass: ITermWrapperConstructor<Type>,
     startingResource: string,
     startingSubject: SubjectNode | string,
     linkQuery: QueryInput,
@@ -35,7 +36,7 @@ export function createUseLinkQuery<Plugins extends ConnectedPlugin[]>(
     const resource = dataset.getResource(startingResource);
     console.log(resource);
     const lq = dataset
-      .usingType(shapeType)
+      .usingType(termWrapperClass)
       .startLinkQuery(resource, startingSubject, linkQuery);
     console.log("Calling subscribe");
     lq.subscribe();
@@ -50,8 +51,8 @@ export function createUseLinkQuery<Plugins extends ConnectedPlugin[]>(
       return builder.fromSubject(startingSubject);
     };
 
-    return useTrackingProxy(
-      shapeType,
+    return useTrackingDataset(
+      termWrapperClass,
       fromSubject,
       dataset,
     ) as unknown as Readable<ExpandDeep<LQReturn<Type, QueryInput>>>;

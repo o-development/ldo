@@ -8,7 +8,7 @@ import {
   createUseMatchSubject,
   type UseMatchSubjectOptions,
 } from "../useMatchSubject.js";
-import { createProxyInteractOptions } from "@ldo/jsonld-dataset-proxy";
+// import { createProxyInteractOptions } from "@ldo/jsonld-dataset-proxy";
 
 /**
  * @internal

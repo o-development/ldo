@@ -1,6 +1,6 @@
 import type { QuadMatch } from "@ldo/rdf-utils";
 import type { ShapeType, LdoBase, LdSet, LdoBuilder } from "@ldo/ldo";
-import { useTrackingProxy } from "../util/useTrackingProxy";
+import { useTrackingDataset } from "../util/useTrackingDataset";
 import type { ConnectedPlugin, IConnectedLdoDataset } from "@ldo/connected";
 import { computed, toValue, type MaybeRefOrGetter, type Ref } from "vue";
 
@@ -49,7 +49,7 @@ export function createUseMatchObject<Plugins extends ConnectedPlugin[]>(
         builder.matchObject(subjectValue, predicateValue, graphValue);
     });
 
-    return useTrackingProxy(
+    return useTrackingDataset(
       shapeType,
       createLdo,
       () => toValue(options)?.dataset ?? dataset,

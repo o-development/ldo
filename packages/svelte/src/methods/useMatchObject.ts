@@ -2,7 +2,7 @@ import type { LdoBase, LdoBuilder, LdSet, ShapeType } from "@ldo/ldo";
 import type { QuadMatch } from "@ldo/rdf-utils";
 import type { ConnectedLdoDataset, ConnectedPlugin } from "@ldo/connected";
 import type { Readable } from "svelte/store";
-import { useTrackingProxy } from "../util/useTrackingProxy";
+import { useTrackingDataset } from "../util/useTrackingDataset";
 
 /**
  * @internal
@@ -26,6 +26,6 @@ export function createUseMatchObject<Plugins extends ConnectedPlugin[]>(
       return builder.matchObject(subject, predicate, graph);
     };
 
-    return useTrackingProxy(shapeType, matchObject, dataset);
+    return useTrackingDataset(shapeType, matchObject, dataset);
   };
 }

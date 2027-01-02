@@ -1,0 +1,14 @@
+import type { Literal, Quad, Term } from "@rdfjs/types";
+
+export function termKey(t: Term): string {
+  const lit = t as Partial<Literal>;
+  return `${t.termType}\x1F${t.value}\x1F${lit.language ?? ""}\x1F${
+    lit.datatype?.value ?? ""
+  }`;
+}
+
+export function tripleKey(q: Quad): string {
+  return `${termKey(q.subject)}\x1F${termKey(q.predicate)}\x1F${termKey(
+    q.object,
+  )}`;
+}

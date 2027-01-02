@@ -8,7 +8,7 @@ import { computed, type Ref, toValue, type MaybeRefOrGetter } from "vue";
 import { createUseChangeDataset } from "./useChangeDataset";
 import type { SubjectNode } from "@ldo/rdf-utils";
 import { createUseSubject, type UseSubjectOptions } from "../useSubject";
-import { createProxyInteractOptions } from "@ldo/jsonld-dataset-proxy";
+import type { TermWrapper, ITermWrapperConstructor } from "@rdfjs/wrapper";
 
 export interface UseChangeSubjectComposable<Plugins extends ConnectedPlugin[]> {
   <Type extends LdoBase>(
@@ -48,8 +48,8 @@ export function createUseChangeSubject<Plugins extends ConnectedPlugin[]>(
   /**
    * Returns a reactive subject that can be modified and committed
    */
-  return function useChangeSubject<Type extends LdoBase>(
-    shapeType: MaybeRefOrGetter<ShapeType<Type>>,
+  return function useChangeSubject<Type extends TermWrapper>(
+    termWrapperClass: MaybeRefOrGetter<ITermWrapperConstructor<Type>>,
     subject: MaybeRefOrGetter<string | SubjectNode | undefined>,
     options?: MaybeRefOrGetter<UseSubjectOptions<Plugins>>,
   ) {
@@ -66,10 +66,18 @@ export function createUseChangeSubject<Plugins extends ConnectedPlugin[]>(
       dataset: transactionDataset.value,
     }));
 
-    const ldObject = useSubject(shapeType, subject, subjectTransactionDataset);
+    console.log("***;***************3");
+
+    const ldObject = useSubject(
+      termWrapperClass,
+      subject,
+      subjectTransactionDataset,
+    );
+
+    console.log("******************4");
 
     const setData = <
-      OtherType extends LdoBase | LdSet<LdoBase> | undefined = undefined,
+      OtherType extends TermWrapper | Set<TermWrapper> | undefined = undefined,
     >(
       writeResource: Plugins[number]["types"]["resource"],
       changer: (
@@ -80,14 +88,19 @@ export function createUseChangeSubject<Plugins extends ConnectedPlugin[]>(
       const subjectValue = toValue(subject);
       if (!subjectValue) return;
       setDataset((dataset) => {
+        console.log("*****************2");
         const ldObject = otherType
-          ? write(writeResource.uri).usingCopy(
-              createProxyInteractOptions("dataset", dataset).usingCopy(
-                otherType,
-              )[0],
-            )[0]
+          ? // write(writeResource.uri).usingCopy(
+            //   createProxyInteractOptions("dataset", dataset).usingCopy(
+            //     otherType,
+            //   )[0],
+            // )[0]
+            dataset
+              .usingType(otherType.constructor)
+              .write(writeResource.uri)
+              .fromSubject(otherType)
           : dataset
-              .usingType(toValue(shapeType))
+              .usingType(toValue(termWrapperClass))
               .write(writeResource.uri)
               .fromSubject(subjectValue);
 

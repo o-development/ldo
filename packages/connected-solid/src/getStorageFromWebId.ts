@@ -7,7 +7,7 @@ import type { NoRootContainerError } from "./requester/results/error/NoRootConta
 import type { SolidLeaf } from "./resources/SolidLeaf";
 import type { SolidContainer } from "./resources/SolidContainer";
 import type { SolidConnectedPlugin } from "./SolidConnectedPlugin";
-import { ProfileWithStorageShapeType } from "./_ldo/solid.shapeTypes";
+import { ProfileWithStorage } from "./_ldo/ProfileWithStorage.js";
 
 /**
  * Gets a list of root storage containers for a user given their WebId
@@ -39,13 +39,11 @@ export async function getStorageFromWebId(
   const webIdResource = dataset.getResource(webId) as SolidLeaf;
   const readResult = await webIdResource.readIfUnfetched();
   if (readResult.isError) return readResult;
-  const profile = dataset
-    .usingType(ProfileWithStorageShapeType)
-    .fromSubject(webId);
+  const profile = dataset.usingType(ProfileWithStorage).fromSubject(webId);
   if (profile.storage && profile.storage.size > 0) {
-    const containers = profile.storage
+    const containers = Array.from(profile.storage)
       .map((storageNode) =>
-        dataset.getResource(storageNode["@id"] as SolidContainerUri),
+        dataset.getResource(storageNode as SolidContainerUri),
       )
       .filter((container): container is SolidContainer => {
         return container.type === "SolidContainer";

@@ -3,7 +3,7 @@ import type { ShapeType } from "@ldo/ldo";
 import type { LdoBuilder } from "@ldo/ldo";
 import type { LdoBase } from "@ldo/ldo";
 
-import { useTrackingProxy } from "../util/useTrackingProxy";
+import { useTrackingDataset } from "../util/useTrackingDataset";
 import type { ConnectedLdoDataset, ConnectedPlugin } from "@ldo/connected";
 import type { Readable } from "svelte/store";
 
@@ -43,6 +43,6 @@ export function createUseSubject<Plugins extends ConnectedPlugin[]>(
       return builder.fromSubject(subject);
     };
 
-    return useTrackingProxy(shapeType, fromSubject, dataset);
+    return useTrackingDataset(shapeType, fromSubject, dataset);
   };
 }

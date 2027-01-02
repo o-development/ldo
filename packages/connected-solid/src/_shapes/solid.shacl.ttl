@@ -1,0 +1,20 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ldp: <http://www.w3.org/ns/ldp#> .
+@prefix ldps: <http://www.w3.org/ns/ldps#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix stat: <http://www.w3.org/ns/posix/stat#> .
+@prefix tur: <http://www.w3.org/ns/iana/media-types/text/turtle#> .
+@prefix pim: <http://www.w3.org/ns/pim/space#> .
+
+ldps:ProfileWithStorage
+    a sh:NodeShape ;
+    sh:codeIdentifier "ProfileWithStorage" ;
+    sh:property ldps:ProfileWithStorageShape .
+
+ldps:ProfileWithStorageShape
+    sh:path pim:storage ;
+    sh:codeIdentifier "storage" ;
+    sh:nodeKind sh:IRI .
