@@ -6,7 +6,6 @@ import {
 } from "@ldo/rdf-utils";
 import type { CreateSuccess } from "../src/requester/results/success/CreateSuccess";
 import { Buffer } from "buffer";
-import { PostShShapeType } from "./_ldo/post.shapeTypes";
 import type {
   ServerHttpError,
   UnauthenticatedHttpError,
@@ -59,6 +58,7 @@ import {
 import { GetHeadersLinkError } from "../src/getHeaders";
 import { Post } from "./_ldo/index.js";
 import { TransactionDataset } from "@ldo/subscribable-dataset";
+import type { GraphWriteDataset } from "@ldo/ldo";
 
 const ROOT_CONTAINER = "http://localhost:3001/";
 const WEB_ID = "http://localhost:3001/example/profile/card#me";
@@ -1729,24 +1729,30 @@ describe("Integration", () => {
     it("creates a data object for a specific subject", async () => {
       const resource = solidLdoDataset.getResource(SAMPLE_DATA_URI);
 
-      const transactionDataset = solidLdoDataset.startTransaction();
-      const post = transactionDataset
-        .usingType(Post)
-        .write(SAMPLE_DATA_URI)
-        .fromSubject("https://example.com/subject");
-      // TODO implement this so it works properly
-      // const post = solidLdoDataset.createData(
-      //   Post,
-      //   "https://example.com/subject",
-      //   resource,
-      // );
+      // const transactionDataset = solidLdoDataset.startTransaction();
+      // const post = transactionDataset
+      //   .usingType(Post)
+      //   .write(SAMPLE_DATA_URI)
+      //   .fromSubject("https://example.com/subject");
+      // // TODO implement this so it works properly
+      const post = solidLdoDataset.createData(
+        Post,
+        "https://example.com/subject",
+        resource,
+      );
       post.type = "CreativeWork";
       expect(post.type).toBe("CreativeWork");
 
-      const result = await transactionDataset.commitToRemote();
+      // const transactionDataset = (post.dataset as GraphWriteDataset)
+      //   .writeBase as ConnectedLdoTransactionDataset<SolidConnectedPlugin[]>;
+      // const result = await transactionDataset.commitToRemote();
+
+      // post._dataset = transactionDataset;
+
+      // console.log(a === b, transactionDataset === a, transactionDataset === b);
 
       // TODO implement this method
-      // const result = await commitData(post);
+      const result = await commitData(post);
       expect(result.type).toBe("aggregateSuccess");
       expect(
         solidLdoDataset.has(
@@ -1768,12 +1774,12 @@ describe("Integration", () => {
       );
       const resource = solidLdoDataset.getResource(SAMPLE_DATA_URI);
       const post = solidLdoDataset.createData(
-        PostShShapeType,
+        Post,
         "https://example.com/subject",
         resource,
       );
-      post.type = { "@id": "CreativeWork" };
-      expect(post.type["@id"]).toBe("CreativeWork");
+      post.type = "CreativeWork";
+      expect(post.type).toBe("CreativeWork");
       const result = await commitData(post);
       expect(result.isError).toBe(true);
     });
@@ -1789,11 +1795,11 @@ describe("Integration", () => {
         ),
       );
       const post = solidLdoDataset
-        .usingType(PostShShapeType)
+        .usingType(Post)
         .fromSubject("https://example.com/subject");
       const cPost = changeData(post, resource);
-      cPost.type = { "@id": "SocialMediaPosting" };
-      expect(cPost.type["@id"]).toBe("SocialMediaPosting");
+      cPost.type = "SocialMediaPosting";
+      expect(cPost.type).toBe("SocialMediaPosting");
       const result = await commitData(cPost);
       expect(result.isError).toBe(false);
       expect(

@@ -4,7 +4,7 @@ export * from "./ConnectedLdoTransactionDataset";
 
 export * from "./Resource";
 export * from "./InvalidIdentifierResource";
-// export * from "./methods";
+export * from "./methods";
 export * from "./createConntectedLdoDataset";
 
 export * from "./types/ConnectedContext";

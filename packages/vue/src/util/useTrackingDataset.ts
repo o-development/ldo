@@ -63,8 +63,6 @@ export function useTrackingDataset<Type extends TermWrapper, ReturnType>(
         currentDataset.removeListenerFromAllEvents(forceUpdate);
       });
 
-      console.log("**************");
-
       const builder = createTrackingDataset(
         currentDataset,
         forceUpdate,

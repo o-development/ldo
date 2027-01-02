@@ -1,7 +1,5 @@
 import { GetWacRuleSuccess } from "./results/GetWacRuleSuccess";
-import { AuthorizationShapeType } from "../_ldo/wac.shapeTypes";
 import type { AccessModeList, WacRule } from "./WacRule";
-import type { Authorization } from "../_ldo/wac.typings";
 import { WacRuleAbsent } from "./results/WacRuleAbsent";
 import {
   HttpErrorResult,
@@ -14,6 +12,7 @@ import type { SolidContainer } from "../resources/SolidContainer";
 import { guaranteeFetch } from "../util/guaranteeFetch";
 import type { BasicRequestOptions } from "../requester/requests/requestOptions";
 import { rawTurtleToDataset } from "../util/rdfUtils";
+import { Authorization } from "../_ldo/index.js";
 
 export type GetWacRuleError<ResourceType extends SolidContainer | SolidLeaf> =
   | HttpErrorResultType<ResourceType>
@@ -70,17 +69,17 @@ export async function getWacRuleWithAclUri(
     return new NoncompliantPodError(resource, rawTurtleResult.message);
   const dataset = rawTurtleResult;
   const authorizations = dataset
-    .usingType(AuthorizationShapeType)
+    .usingType(Authorization)
     .matchSubject(
       "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
       "http://www.w3.org/ns/auth/acl#Authorization",
     );
 
-  const explicitAuthorizations = authorizations.filter(
-    (a) => a.accessTo?.["@id"] === resource.uri,
+  const explicitAuthorizations = Array.from(authorizations).filter(
+    (a) => a.accessTo === resource.uri,
   );
-  const inheritableAuthorizations = authorizations.filter(
-    (a) => a.default?.["@id"] === resource.uri,
+  const inheritableAuthorizations = Array.from(authorizations).filter(
+    (a) => a.default === resource.uri,
   );
 
   const wacRule: WacRule = {
@@ -103,11 +102,9 @@ export async function getWacRuleWithAclUri(
     accessModeList: AccessModeList,
     authorization: Authorization,
   ): void {
-    authorization.mode?.forEach((mode) => {
-      accessModeList[
-        mode["@id"].toLowerCase() as Lowercase<(typeof mode)["@id"]>
-      ] = true;
-    });
+    for (const mode of authorization.mode) {
+      accessModeList[mode.toLowerCase() as Lowercase<typeof mode>] = true;
+    }
   }
 
   const effectiveAuthorizations = options?.inheritable
@@ -115,31 +112,23 @@ export async function getWacRuleWithAclUri(
     : explicitAuthorizations;
 
   effectiveAuthorizations.forEach((authorization) => {
-    if (
-      authorization.agentClass?.some(
-        (agentClass) => agentClass["@id"] === "Agent",
-      )
-    ) {
+    if (authorization.agentClass.has("Agent")) {
       applyAccessModesToList(wacRule.public, authorization);
       applyAccessModesToList(wacRule.authenticated, authorization);
     }
-    if (
-      authorization.agentClass?.some(
-        (agentClass) => agentClass["@id"] === "AuthenticatedAgent",
-      )
-    ) {
+    if (authorization.agentClass.has("AuthenticatedAgent")) {
       applyAccessModesToList(wacRule.authenticated, authorization);
     }
     authorization.agent?.forEach((agent) => {
-      if (!wacRule.agent[agent["@id"]]) {
-        wacRule.agent[agent["@id"]] = {
+      if (!wacRule.agent[agent]) {
+        wacRule.agent[agent] = {
           read: false,
           write: false,
           append: false,
           control: false,
         };
       }
-      applyAccessModesToList(wacRule.agent[agent["@id"]], authorization);
+      applyAccessModesToList(wacRule.agent[agent], authorization);
     });
   });
 

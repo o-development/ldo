@@ -1,0 +1,63 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix acl: <http://www.w3.org/ns/auth/acl#> .
+@prefix acls: <http://www.w3.org/ns/auth/acls#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+
+acls:Authorization
+    a sh:NodeShape ;
+    sh:targetClass acl:Authorization ;
+    sh:codeIdentifier "Authorization" ;
+
+    sh:property [
+        sh:path rdf:type ;
+        sh:codeIdentifier "type" ;
+        sh:description "Denotes this as an acl:Authorization";
+        sh:hasValue acl:Authorization ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+    ] ;
+
+    sh:property [
+        sh:path acl:accessTo ;
+        sh:codeIdentifier "accessTo" ;
+        sh:description "The subject of this authorization" ;
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+    ] ;
+
+    sh:property [
+        sh:path acl:default ;
+        sh:codeIdentifier "default" ;
+        sh:description "The container subject of this authorization" ;
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+    ] ;
+
+    sh:property [
+        sh:path acl:agent ;
+        sh:codeIdentifier "agent" ;
+        sh:description "An agent is a person, social entity or software identified by a URI, e.g., a WebID denotes an agent" ;
+        sh:nodeKind sh:IRI ;
+    ] ;
+
+    sh:property [
+        sh:path acl:agentGroup ;
+        sh:codeIdentifier "agentGroup" ;
+        sh:description "Denotes a group of agents being given the access permission" ; 
+        sh:nodeKind sh:IRI ;
+    ] ;
+
+    sh:property [
+        sh:path acl:agentClass ;
+        sh:codeIdentifier "agentClass" ;
+        sh:description "An agent class is a class of persons or entities identified by a URI." ;
+        sh:in ( acl:AuthenticatedAgent foaf:Agent ) ;
+    ] ;
+
+    sh:property [
+        sh:path acl:mode ;
+        sh:codeIdentifier "mode" ;
+        sh:description "Denotes a class of operations that the agents can perform on a resource." ;
+        sh:in ( acl:Read acl:Write acl:Append acl:Control ) ;
+    ] .

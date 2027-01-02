@@ -41,7 +41,7 @@
     "@ldo/connected": "^1.0.0-alpha.53",
     "@ldo/ldo": "^1.0.0-alpha.53",
     "@ldo/rdf-utils": "^1.0.0-alpha.53",
-    "@rdfjs/wrapper": "^0.34.0"
+    "@rdfjs/wrapper": "^0.35.0"
   },
   "peerDependencies": {
     "vue": "^3.3.0"
